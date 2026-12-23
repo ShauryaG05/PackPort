@@ -1,31 +1,13 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
-import {
-  User,
-  ShieldCheck,
-  Layers,
-  AlertTriangle,
-  RefreshCw,
-  Copy,
-  Check,
-  CheckCircle2,
-  ExternalLink,
-  Terminal,
-  Activity,
-  Key,
-} from "lucide-react";
+import { User, Layers, AlertTriangle, RefreshCw, Copy, Check, CheckCircle2, ExternalLink, Terminal, Activity, Key } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getAuthHeaders } from "../lib/auth";
+import { BACKEND_URL } from "@/lib/config";
 
 export default function UserPage() {
   const [loading, setLoading] = useState(true);
@@ -49,9 +31,7 @@ export default function UserPage() {
   });
 
   const backendUrl =
-    import.meta.env.VITE_BACKEND_URL ||
-    import.meta.env.VITE_URL ||
-    (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+    BACKEND_URL;
 
   // Fetch user auth, agent connection status & live package telemetry
   const fetchData = useCallback(async () => {
@@ -151,6 +131,7 @@ export default function UserPage() {
   }, [backendUrl]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
   }, [fetchData]);
 

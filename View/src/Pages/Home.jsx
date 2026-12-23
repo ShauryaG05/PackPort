@@ -1,17 +1,10 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import PackPortLogo from "../components/PackPortLogo";
+import { Link } from "react-router-dom";
+
 import Navbar from "../components/Navbar";
-import {
-  Terminal,
-  ArrowRight,
-  Cpu,
-  Layers,
-  Activity,
-  Check,
-  Copy,
-} from "lucide-react";
+import { Terminal, ArrowRight, Cpu, Layers, Check, Copy } from "lucide-react";
 import { getAuthHeaders, clearAuthSession, setAuthSession } from "../lib/auth";
+import { BACKEND_URL } from "@/lib/config";
 
 export default function Home() {
   const [copied, setCopied] = useState(false);
@@ -26,7 +19,7 @@ export default function Home() {
 
   async function checkAuth() {
     try {
-      const backendUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_URL || (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+      const backendUrl = BACKEND_URL;
       const response = await fetch(`${backendUrl}/auth/check`, {
         method: "GET",
         headers: getAuthHeaders(),
@@ -48,6 +41,7 @@ export default function Home() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     checkAuth();
   }, []);
 
