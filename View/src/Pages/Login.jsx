@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { PackPortIcon } from "../components/PackPortLogo";
 import { Eye, EyeOff, RefreshCw, ArrowLeft, AlertCircle } from "lucide-react";
 import { setAuthSession } from "../lib/auth";
+import { BACKEND_URL } from "@/lib/config";
 
 function Login() {
     const [email, setEmail] = useState("");
@@ -21,7 +22,7 @@ function Login() {
         await new Promise((resolve) => setTimeout(resolve, 250));
         setLoading("Checking");
 
-        const backendUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_URL || (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+        const backendUrl = BACKEND_URL;
 
         try {
             const response = await fetch(`${backendUrl}/auth/login`, {
@@ -98,11 +99,16 @@ function Login() {
                             <form onSubmit={loginHandler} className="space-y-4">
                                 {/* Email / Username Input */}
                                 <div>
-                                    <label className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
+                                    <label htmlFor="login-email" className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
                                         Username or Email
                                     </label>
                                     <input
+                                        id="login-email"
+                                        name="email"
                                         type="email"
+                                        autoComplete="username"
+                                        spellCheck={false}
+                                        enterKeyHint="next"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         placeholder="Enter your email"
@@ -113,12 +119,16 @@ function Login() {
 
                                 {/* Password Input */}
                                 <div>
-                                    <label className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
+                                    <label htmlFor="login-password" className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
                                         Password
                                     </label>
                                     <div className="relative">
                                         <input
+                                            id="login-password"
+                                            name="password"
                                             type={showPassword ? "text" : "password"}
+                                            autoComplete="current-password"
+                                            enterKeyHint="done"
                                             value={password}
                                             onChange={(e) => setPassword(e.target.value)}
                                             placeholder="Enter your password"

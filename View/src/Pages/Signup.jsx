@@ -10,6 +10,7 @@ import {
     ArrowLeft,
 } from "lucide-react";
 import { setAuthSession } from "../lib/auth";
+import { BACKEND_URL } from "@/lib/config";
 
 
 function SuccessVerification({ onRedirect }) {
@@ -84,7 +85,7 @@ function Signup() {
     async function handleSignup(e) {
         if (e) e.preventDefault();
         setPhase(2); // Loading/Wait stage
-        const backendUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_URL || (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+        const backendUrl = BACKEND_URL;
         try {
             const response = await fetch(`${backendUrl}/auth/signup`, {
                 method: "POST",
