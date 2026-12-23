@@ -7,26 +7,14 @@ import Navbar from "../components/Navbar";
 import docIconWebp from "../assets/docIcon.webp";
 import { ArrowDownToLine } from "lucide-react";
 
-import {
-    LayoutDashboard,
-    Terminal,
-    Container,
-    LogOut,
-    Network,
-    Menu,
-    X,
-    ChevronRight,
-    User,
-    Settings,
-    Bell,
-    RefreshCw,
-} from "lucide-react";
+import { LayoutDashboard, Terminal, LogOut, X, ChevronRight, RefreshCw } from "lucide-react";
 
 import { getAuthHeaders, clearAuthSession, setAuthSession, getStoredUser } from "../lib/auth";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+
+
+import { BACKEND_URL } from "@/lib/config";
 
 function OllamaIcon({ size = 17, className = "" }) {
     return (
@@ -123,7 +111,7 @@ export default function Layout({ children }) {
 
     async function handleLogout() {
         try {
-            const backendUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_URL || (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+            const backendUrl = BACKEND_URL;
             await fetch(`${backendUrl}/auth/logout`, {
                 method: "GET",
                 headers: getAuthHeaders(),
@@ -143,7 +131,7 @@ export default function Layout({ children }) {
         let isMounted = true;
         async function fetchUser() {
             try {
-                const backendUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_URL || (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+                const backendUrl = BACKEND_URL;
                 const res = await fetch(`${backendUrl}/auth/check`, {
                     method: "GET",
                     headers: getAuthHeaders(),
@@ -210,7 +198,7 @@ export default function Layout({ children }) {
     // Real-time agent status via Socket.IO
     useEffect(() => {
         if (!user?.agentCode) return;
-        const backendUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_URL || (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+        const backendUrl = BACKEND_URL;
         const socket = io(backendUrl);
 
         socket.emit("register_dashboard", { agentCode: user.agentCode });

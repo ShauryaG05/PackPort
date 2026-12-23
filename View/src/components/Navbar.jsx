@@ -1,32 +1,10 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import PackPortLogo from "./PackPortLogo";
-import {
-  LayoutDashboard,
-  Terminal,
-  Download,
-  Info,
-  ArrowRight,
-  ChevronDown,
-  LogOut,
-  LogIn,
-  Menu,
-  X,
-  ExternalLink,
-  User,
-  Bell,
-  Check,
-  Shield,
-  Layers,
-  Sparkles,
-} from "lucide-react";
-import {
-  getAuthHeaders,
-  clearAuthSession,
-  setAuthSession,
-  getStoredUser,
-} from "../lib/auth";
+import { LayoutDashboard, Terminal, Download, Info, ArrowRight, ChevronDown, LogOut, LogIn, Menu, X, ExternalLink, User, Layers } from "lucide-react";
+import { getAuthHeaders, clearAuthSession, setAuthSession, getStoredUser } from "../lib/auth";
+import { BACKEND_URL } from "@/lib/config";
 
 export function GithubIcon({ size = 16, className = "" }) {
   return (
@@ -144,19 +122,11 @@ export default function Navbar({
   // Check auth status asynchronously on mount if not passed as prop
   useEffect(() => {
     let isMounted = true;
-    if (propUser) {
-      setInternalUser(propUser);
-    }
-
     if (propAuth === undefined) {
       async function checkAuthStatus() {
         try {
           const backendUrl =
-            import.meta.env.VITE_BACKEND_URL ||
-            import.meta.env.VITE_URL ||
-            (import.meta.env.PROD
-              ? "https://packport.onrender.com"
-              : "http://localhost:5600");
+            BACKEND_URL;
 
           const response = await fetch(`${backendUrl}/auth/check`, {
             method: "GET",
@@ -205,11 +175,7 @@ export default function Navbar({
     }
     try {
       const backendUrl =
-        import.meta.env.VITE_BACKEND_URL ||
-        import.meta.env.VITE_URL ||
-        (import.meta.env.PROD
-          ? "https://packport.onrender.com"
-          : "http://localhost:5600");
+        BACKEND_URL;
 
       await fetch(`${backendUrl}/auth/logout`, {
         method: "GET",
@@ -230,6 +196,7 @@ export default function Navbar({
 
   // Close menus on route change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProfileDropdownOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
