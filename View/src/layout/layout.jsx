@@ -9,7 +9,7 @@ import { ArrowDownToLine } from "lucide-react";
 
 import { LayoutDashboard, Terminal, LogOut, X, ChevronRight, RefreshCw } from "lucide-react";
 
-import { getAuthHeaders, clearAuthSession, setAuthSession, getStoredUser } from "../lib/auth";
+import { getAuthHeaders, clearAuthSession, setAuthSession } from "../lib/auth";
 
 import { Button } from "@/components/ui/button";
 
@@ -167,18 +167,6 @@ export default function Layout({ children }) {
             } catch (error) {
                 console.error("Failed to fetch user or agent status:", error);
                 if (isMounted) {
-                    const cached = getStoredUser();
-                    if (cached) {
-                        setUser(cached);
-                        setAuthChecking(false);
-                        return;
-                    }
-                    if (import.meta.env.DEV) {
-                        const devUser = { name: "Developer", email: "developer@packport.dev", agentCode: "PP-LOCAL" };
-                        setUser(devUser);
-                        setAuthChecking(false);
-                        return;
-                    }
                     clearAuthSession();
                     setUser(null);
                     setAuthChecking(false);
@@ -191,9 +179,9 @@ export default function Layout({ children }) {
         return () => {
             isMounted = false;
         };
-        // Run once on mount: session check only.
+        // Re-verify the session with the server on every dashboard navigation.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [location.pathname]);
 
     // Real-time agent status via Socket.IO
     useEffect(() => {
