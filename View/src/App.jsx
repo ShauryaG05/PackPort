@@ -6,7 +6,6 @@ import Dashboard from "./Pages/Dashboard.jsx";
 import CliDocs from "./Pages/CliDocs.jsx";
 import Layout from "./layout/layout.jsx";
 import Packages from "./Pages/packages_page.jsx";
-import Test from "./Pages/test.jsx";
 import Download from "./Pages/Download.jsx";
 import NotFound from "./Pages/NotFound.jsx";
 import UserPage from "./Pages/UserPage.jsx";
@@ -39,8 +38,6 @@ function App() {
           <Route path="/profile" element={<Navigate to="/user" replace />} />
         </Route>
 
-        <Route path="/test" element={<Test />} />
-        
         {/* 404 Catch-all */}
         <Route path="*" element={<NotFound />} />
       </Routes>
