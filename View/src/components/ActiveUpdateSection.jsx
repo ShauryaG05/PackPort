@@ -1,18 +1,6 @@
-import React, { useState } from "react";
-import {
-  Terminal,
-  RefreshCw,
-  CheckCircle2,
-  AlertCircle,
-  ArrowRight,
-  X,
-  ChevronDown,
-  ChevronUp,
-  Sparkles,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { Terminal, RefreshCw, CheckCircle2, AlertCircle, ArrowRight, X, ChevronDown, ChevronUp, Zap } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
