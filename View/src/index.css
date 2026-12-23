@@ -57,7 +57,9 @@
     linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
   -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
-  animation: grid-panning 25s linear infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: grid-panning 25s linear infinite;
+  }
 }
 
 @keyframes grid-panning {
@@ -88,7 +90,9 @@
 }
 
 .animate-beam-sweep {
-  animation: beam-sweep 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: beam-sweep 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
 }
 
 /* Floating Glow Orbs */
@@ -117,11 +121,15 @@
 }
 
 .animate-float-1 {
-  animation: float-orb-1 14s ease-in-out infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: float-orb-1 14s ease-in-out infinite;
+  }
 }
 
 .animate-float-2 {
-  animation: float-orb-2 18s ease-in-out infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: float-orb-2 18s ease-in-out infinite;
+  }
 }
 
 /* Text Glow Effect */
@@ -147,26 +155,44 @@
 }
 
 .animate-scan {
-  animation: scan 4s ease-in-out infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scan 4s ease-in-out infinite;
+  }
 }
 
 /* Custom Scrollbar for Terminal */
-.terminal-scroll::-webkit-scrollbar {
-  width: 4px;
+.terminal-scroll {
+  --scrollbar-thumb: rgba(59, 130, 246, 0.75);
+  --scrollbar-thumb-hover: rgba(59, 130, 246, 0.9);
+  --scrollbar-track: rgba(15, 23, 42, 0.6);
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-.terminal-scroll::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
-  border-radius: 4px;
-}
+@supports not (scrollbar-color: auto) {
+  .terminal-scroll {
+    /* Reset scrollbar-width so browsers without scrollbar-color still render ::-webkit-scrollbar */
+    scrollbar-width: auto;
+  }
 
-.terminal-scroll::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.3);
-  border-radius: 4px;
-}
+  .terminal-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
 
-.terminal-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.6);
+  .terminal-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 4px;
+  }
+
+  .terminal-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+
+  .terminal-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
 }
 
 @theme inline {
@@ -284,7 +310,9 @@
   box-shadow: 0 0 24px -4px rgba(59, 130, 246, 0.5);
 }
 .glow-pin {
-  animation: pulse-glow 2.5s infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pulse-glow 2.5s infinite;
+  }
 }
 
 @keyframes pulse-glow {
