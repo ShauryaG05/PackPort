@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PackPortIcon } from "../components/PackPortLogo";
 import { Eye, EyeOff, RefreshCw, ArrowLeft, AlertCircle } from "lucide-react";
 import { setAuthSession } from "../lib/auth";
@@ -13,6 +13,7 @@ function Login() {
     const [errorMessage, setErrorMessage] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
+    const from = useLocation().state?.from;
 
     async function loginHandler(e) {
         e.preventDefault();
@@ -46,7 +47,7 @@ function Login() {
                 }
                 setLoading("Success");
                 console.log("Login successful");
-                navigate("/dashboard");
+                navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("/auth") ? from : "/dashboard", { replace: true });
             } else {
                 setErrorMessage(data.message || "Invalid credentials. Please try again.");
                 setLoading("Failed");
