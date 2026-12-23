@@ -2,37 +2,11 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { io } from "socket.io-client";
 import { getAuthHeaders } from "../lib/auth";
-import {
-  Search,
-  Bell,
-  ArrowUpRight,
-  ChevronDown,
-  Sparkles,
-  FileText,
-  Code2,
-  Calendar,
-  MessageSquare,
-  RefreshCw,
-  Terminal,
-  Check,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
-  ShieldCheck,
-  Zap,
-  Layers,
-  X,
-  ExternalLink,
-  ChevronRight,
-  Send,
-  Menu,
-  LayoutDashboard,
-  Download,
-  Info,
-} from "lucide-react";
+import { Search, Bell, ArrowUpRight, Sparkles, Code2, RefreshCw, Terminal, CheckCircle2, Zap, X, ChevronRight, Menu, LayoutDashboard, Download, Info } from "lucide-react";
 import ActiveUpdateSection from "../components/ActiveUpdateSection";
 import PackPortLogo from "../components/PackPortLogo";
 import { PythonIcon, NodeIcon, OllamaIcon } from "../components/Navbar";
+import { BACKEND_URL } from "@/lib/config";
 
 function GithubIcon({ size = 14, className = "" }) {
   return (
@@ -110,9 +84,7 @@ export default function Dashboard() {
   const [lastCheckMessage, setLastCheckMessage] = useState("");
 
   const backendUrl =
-    import.meta.env.VITE_BACKEND_URL ||
-    import.meta.env.VITE_URL ||
-    (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+    BACKEND_URL;
 
   // Telemetry state across all monitored ecosystems
   const [ecosystems, setEcosystems] = useState({

@@ -1,27 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { io } from "socket.io-client";
-import {
-  Terminal,
-  RefreshCw,
-  AlertTriangle,
-  CheckCircle2,
-  ExternalLink,
-  Copy,
-  Check,
-  Search,
-  Layers,
-  Cpu,
-  Box,
-  ArrowUpDown,
-  ShieldCheck,
-  Clock,
-  ArrowLeft,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { RefreshCw, AlertTriangle, CheckCircle2, ExternalLink, Copy, Check, Search, Layers, Cpu, Box, ArrowUpDown, Clock, Sparkles } from "lucide-react";
 import ActiveUpdateSection from "../components/ActiveUpdateSection.jsx";
 import { getAuthHeaders } from "../lib/auth";
+import { BACKEND_URL } from "@/lib/config";
 
 // Ecosystem metadata configuration
 const ECOSYSTEM_CONFIG = {
@@ -113,9 +96,7 @@ export default function PackagePage() {
   });
 
   const backendUrl =
-    import.meta.env.VITE_BACKEND_URL ||
-    import.meta.env.VITE_URL ||
-    (import.meta.env.PROD ? "https://packport.onrender.com" : "http://localhost:5600");
+    BACKEND_URL;
 
   // Fetch package data from server
   const fetchPackageData = useCallback(async () => {
