@@ -33,10 +33,10 @@ function SuccessVerification({ onRedirect }) {
             </div>
             <div>
                 <h2 className="text-lg font-semibold text-on-surface">Account Created Successfully</h2>
-                <p className="text-xs text-on-surface-variant mt-1">Download the PackPort Agent to connect your machine.</p>
+                <p className="text-xs text-on-surface-variant mt-1">Install the PackPort CLI from npm to connect your machine.</p>
             </div>
             <div className="w-full bg-background border border-outline rounded-lg py-2.5 px-4 text-xs text-on-surface-variant flex items-center justify-between">
-                <span>Redirecting to Download Page</span>
+                <span>Redirecting to Install Guide</span>
                 <span className="font-semibold text-tertiary">{countdown}s</span>
             </div>
             <button
@@ -155,15 +155,18 @@ function Signup() {
                             <form onSubmit={handleSignup} className="space-y-4">
                                 {/* Full Name */}
                                 <div>
-                                    <label className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
+                                    <label htmlFor="signup-name" className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
                                         Full name
                                     </label>
                                     <input
+                                        id="signup-name"
                                         type="text"
                                         name="name"
+                                        autoComplete="name"
+                                        enterKeyHint="next"
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        placeholder="Shaurya Gupta"
+                                        placeholder="Jane Doe"
                                         required
                                         className="w-full bg-background border border-outline focus:border-primary-fixed focus:ring-1 focus:ring-primary-fixed rounded-lg px-3 py-2 text-sm text-on-surface placeholder-[#484f58] outline-none transition-colors"
                                     />
@@ -171,12 +174,16 @@ function Signup() {
 
                                 {/* Email */}
                                 <div>
-                                    <label className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
+                                    <label htmlFor="signup-email" className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
                                         Work email
                                     </label>
                                     <input
+                                        id="signup-email"
                                         type="email"
                                         name="email"
+                                        autoComplete="username"
+                                        spellCheck={false}
+                                        enterKeyHint="next"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         placeholder="name@company.com"
@@ -187,13 +194,16 @@ function Signup() {
 
                                 {/* Password */}
                                 <div>
-                                    <label className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
+                                    <label htmlFor="signup-password" className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
                                         Password
                                     </label>
                                     <div className="relative">
                                         <input
+                                            id="signup-password"
                                             type={showPassword ? "text" : "password"}
                                             name="password"
+                                            autoComplete="new-password"
+                                            enterKeyHint="next"
                                             value={password}
                                             onChange={(e) => setPassword(e.target.value)}
                                             placeholder="At least 6 characters"
@@ -237,13 +247,16 @@ function Signup() {
 
                                 {/* Confirm Password */}
                                 <div>
-                                    <label className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
+                                    <label htmlFor="signup-confirm-password" className="block text-xs font-medium text-[#c9d1d9] mb-1.5">
                                         Confirm password
                                     </label>
                                     <div className="relative">
                                         <input
+                                            id="signup-confirm-password"
                                             type={showConfirmPassword ? "text" : "password"}
                                             name="confirmPassword"
+                                            autoComplete="new-password"
+                                            enterKeyHint="done"
                                             value={confirmPassword}
                                             onChange={(e) => setConfirmPassword(e.target.value)}
                                             placeholder="Re-enter password"
@@ -282,7 +295,7 @@ function Signup() {
                             <div className="space-y-2">
                                 <button
                                     type="button"
-                                    onClick={() => navigate("/Home")}
+                                    onClick={() => navigate("/home")}
                                     className="w-full py-2 px-3 rounded-lg bg-background hover:bg-surface-variant border border-outline text-xs font-medium text-[#c9d1d9] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <svg className="w-4 h-4 fill-current text-white shrink-0" viewBox="0 0 24 24">
@@ -293,7 +306,7 @@ function Signup() {
 
                                 <button
                                     type="button"
-                                    onClick={() => navigate("/Home")}
+                                    onClick={() => navigate("/home")}
                                     className="w-full py-2 px-3 rounded-lg bg-background hover:bg-surface-variant border border-outline text-xs font-medium text-[#c9d1d9] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
