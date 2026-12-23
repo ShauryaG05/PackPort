@@ -1,29 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import PackPortLogo, { PackPortIcon } from "../components/PackPortLogo";
+
 import Navbar from "../components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import {
-  Terminal,
-  Copy,
-  Check,
-  ExternalLink,
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  Sparkles,
-  Zap,
-  Cpu,
-  Layers,
-  Globe,
-  Code2,
-  Activity,
-  Play,
-  RotateCw,
-} from "lucide-react";
+import { Terminal, Copy, Check, ExternalLink, ArrowRight, Shield, CheckCircle2, Zap } from "lucide-react";
 
 // Package manager command definitions
 const PM_INSTALL_COMMANDS = {

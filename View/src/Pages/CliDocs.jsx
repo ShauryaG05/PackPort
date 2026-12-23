@@ -1,21 +1,7 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import {
-  Search,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  Check,
-  PanelLeft,
-  Link as LinkIcon,
-  ExternalLink,
-  ShieldCheck,
-  Terminal,
-  X,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { Search, ChevronDown, ChevronRight, Copy, Check, PanelLeft, Link as LinkIcon, ExternalLink, ShieldCheck, Terminal, X } from "lucide-react";
 
 export default function CliDocs() {
   const [copiedId, setCopiedId] = useState(null);
@@ -101,15 +87,14 @@ export default function CliDocs() {
   ];
 
   // Filter tocItems based on search query
-  const filteredTocItems = useMemo(() => {
-    if (!searchQuery.trim()) return tocItems;
-    const q = searchQuery.toLowerCase();
-    return tocItems.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
+  const q = searchQuery.trim().toLowerCase();
+  const filteredTocItems = q
+    ? tocItems.filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q)
+      )
+    : tocItems;
 
   const fullMarkdownDoc = `# Quickstart for Updating Packages
 Get started with updating runtime dependencies and managing outdated versions.
