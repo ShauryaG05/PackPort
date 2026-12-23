@@ -1,25 +1,7 @@
-import React from "react";
+
 import { Link } from "react-router-dom";
 import Navbar, { GithubIcon } from "../components/Navbar";
-import {
-  ShieldCheck,
-  Terminal,
-  Cpu,
-  Layers,
-  Activity,
-  Zap,
-  ArrowRight,
-  ExternalLink,
-  CheckCircle2,
-  Lock,
-  Globe,
-  GitBranch,
-  Code2,
-  Database,
-  Radio,
-  Server,
-  Sparkles,
-} from "lucide-react";
+import { Terminal, Layers, Activity, Zap, ArrowRight, ExternalLink, Lock, GitBranch, Server } from "lucide-react";
 
 export default function AboutUs() {
   return (

@@ -1,10 +1,10 @@
-import React from "react";
+
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Home, Terminal, ShieldAlert, Cpu, Layers, RefreshCw, Compass } from "lucide-react";
+import { ArrowLeft, Home, Terminal, ShieldAlert } from "lucide-react";
 import PackPortLogo from "../components/PackPortLogo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+
 
 export default function NotFound() {
   const navigate = useNavigate();
