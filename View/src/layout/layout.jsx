@@ -55,7 +55,7 @@ function NodeIcon({ size = 17, className = "" }) {
     return (
         <span
             role="img"
-            aria-label="Ollama"
+            aria-label="Node.js"
             style={{
                 background: "Green",
                 width: size,
@@ -203,6 +203,8 @@ export default function Layout({ children }) {
         return () => {
             isMounted = false;
         };
+        // Run once on mount: session check only.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Real-time agent status via Socket.IO
@@ -236,7 +238,7 @@ export default function Layout({ children }) {
             icon: Terminal,
         },
         {
-            name: "Download Agent",
+            name: "Install Agent",
             path: "/download",
             icon: ArrowDownToLine,
         }
