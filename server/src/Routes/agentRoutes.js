@@ -1,33 +1,16 @@
 const express = require("express");
 const route = express.Router();
 const authMiddleware = require("../middleware/authMiddleware");
+const rateLimit = require("../middleware/rateLimit");
 
 const crypto = require("crypto");
 const User = require("../models/userModel");
 
-// Simple sliding window rate limiter for linking attempts: max 15 requests per 60 seconds per IP
-const linkAttempts = new Map();
-function rateLimitLink(req, res, next) {
-    const ip = req.ip || req.connection?.remoteAddress || "unknown";
-    const now = Date.now();
-    const windowMs = 60 * 1000;
-    const maxAttempts = 15;
-
-    let record = linkAttempts.get(ip);
-    if (!record || now - record.resetTime > windowMs) {
-        record = { count: 1, resetTime: now };
-        linkAttempts.set(ip, record);
-    } else {
-        record.count++;
-        if (record.count > maxAttempts) {
-            return res.status(429).json({
-                success: false,
-                message: "Too many linking attempts. Please wait a minute and try again."
-            });
-        }
-    }
-    next();
-}
+const rateLimitLink = rateLimit({
+    max: 15,
+    windowMs: 60 * 1000,
+    message: "Too many linking attempts. Please wait a minute and try again."
+});
 
 /**
  * POST /agent/link
@@ -115,6 +98,17 @@ route.post("/verify-code", rateLimitLink, async (req, res) => {
     }
 });
 
+// Package telemetry is large, so it is loaded only by the routes that return it.
+const findTelemetry = (userId) => User.findById(userId).select("python_Packages node_Packages");
+
+const AGENT_OFFLINE_MESSAGE = "Your agent is offline. Start it on your machine and try again.";
+
+// Commands go to the owner's agent only. Never broadcast them.
+function findAgentRoom(io, agentCode) {
+    const room = `agent:${agentCode}`;
+    return io?.sockets.adapter.rooms.get(room)?.size ? room : null;
+}
+
 // All routes below require authMiddleware
 route.use(authMiddleware);
 
@@ -125,6 +119,7 @@ route.use(authMiddleware);
 route.get("/status", async (req, res) => {
     try {
         const user = req.user;
+        const telemetry = await findTelemetry(user._id);
         const io = req.app.get("io");
         let isOnline = false;
 
@@ -146,14 +141,14 @@ route.get("/status", async (req, res) => {
             },
             telemetry: {
                 python: {
-                    hasData: Boolean(user.python_Packages && (user.python_Packages.all_packages || user.python_Packages.outdated_packages)),
-                    version: user.python_Packages?.version || null,
-                    lastScanned: user.python_Packages?.lastScanned || null
+                    hasData: Boolean(telemetry.python_Packages && (telemetry.python_Packages.all_packages || telemetry.python_Packages.outdated_packages)),
+                    version: telemetry.python_Packages?.version || null,
+                    lastScanned: telemetry.python_Packages?.lastScanned || null
                 },
                 node: {
-                    hasData: Boolean(user.node_Packages && (user.node_Packages.all_packages || user.node_Packages.outdated_packages)),
-                    version: user.node_Packages?.version || null,
-                    lastScanned: user.node_Packages?.lastScanned || null
+                    hasData: Boolean(telemetry.node_Packages && (telemetry.node_Packages.all_packages || telemetry.node_Packages.outdated_packages)),
+                    version: telemetry.node_Packages?.version || null,
+                    lastScanned: telemetry.node_Packages?.lastScanned || null
                 }
             }
         });
@@ -172,19 +167,20 @@ const getPackages = async (req, res) => {
     try {
         const user = req.user;
         const requestedLang = (req.params.language || "").toLowerCase();
+        const telemetry = await findTelemetry(user._id);
 
         return res.status(200).json({
             success: true,
             agentCode: user.agentCode,
-            python_Packages: user.python_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null },
-            node_Packages: user.node_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null },
+            python_Packages: telemetry.python_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null },
+            node_Packages: telemetry.node_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null },
             data: requestedLang === "python"
-                ? (user.python_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null })
+                ? (telemetry.python_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null })
                 : requestedLang === "node"
-                    ? (user.node_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null })
+                    ? (telemetry.node_Packages || { outdated_packages: null, all_packages: null, version: null, lastScanned: null })
                     : {
-                        python: user.python_Packages || null,
-                        node: user.node_Packages || null
+                        python: telemetry.python_Packages || null,
+                        node: telemetry.node_Packages || null
                     }
         });
     } catch (err) {
@@ -219,15 +215,11 @@ function handleScan(lang) {
                 });
             }
 
-            const targetEvent = `${lang}_scan`;
-            const agentRoom = `agent:${user.agentCode}`;
-            const socketsInRoom = io.sockets.adapter.rooms.get(agentRoom);
-
-            if (socketsInRoom && socketsInRoom.size > 0) {
-                io.to(agentRoom).emit(targetEvent, user.agentCode);
-            } else {
-                io.emit(targetEvent, user.agentCode);
+            const agentRoom = findAgentRoom(io, user.agentCode);
+            if (!agentRoom) {
+                return res.status(409).json({ success: false, message: AGENT_OFFLINE_MESSAGE });
             }
+            io.to(agentRoom).emit(`${lang}_scan`, user.agentCode);
 
             return res.status(200).json({
                 success: true,
@@ -288,28 +280,17 @@ route.post("/update/:pkgName", (req, res) => {
         language: lang
     };
 
-    const agentRoom = `agent:${req.user.agentCode}`;
-    const socketsInRoom = io?.sockets?.adapter?.rooms?.get(agentRoom);
-
-    if (io) {
-        if (socketsInRoom && socketsInRoom.size > 0) {
-            io.to(agentRoom).emit("package_update", payload);
-            io.to(agentRoom).emit(`update_${lang}`, payload);
-        } else {
-            io.emit("package_update", payload);
-            io.emit(`update_${lang}`, payload);
-        }
-
-        // Notify user's dashboard room and global fallback
-        io.to(`user:${req.user.agentCode}`).emit("package_update_started", {
-            ...payload,
-            timestamp: new Date()
-        });
-        io.emit("package_update_started", {
-            ...payload,
-            timestamp: new Date()
-        });
+    const agentRoom = findAgentRoom(io, req.user.agentCode);
+    if (!agentRoom) {
+        return res.status(409).json({ success: false, message: AGENT_OFFLINE_MESSAGE });
     }
+
+    io.to(agentRoom).emit("package_update", payload);
+    io.to(agentRoom).emit(`update_${lang}`, payload);
+    io.to(`user:${req.user.agentCode}`).emit("package_update_started", {
+        ...payload,
+        timestamp: new Date()
+    });
 
     res.json({
         success: true,
