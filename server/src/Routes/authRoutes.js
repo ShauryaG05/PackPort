@@ -4,6 +4,14 @@ const router = express.Router();
 const User = require("../models/userModel")
 const jwt = require("jsonwebtoken")
 const generateCode = require("../scripts/agentCode")
+const authMiddleware = require("../middleware/authMiddleware")
+const rateLimit = require("../middleware/rateLimit")
+
+const limitLogin = rateLimit({
+    max: 10,
+    windowMs: 60 * 1000,
+    message: "Too many login attempts. Please wait a minute and try again."
+});
 
 const getCookieOptions = (req) => {
     const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
@@ -30,8 +38,8 @@ router.post("/signup", async (req, res) => {
         }
         else {
 
-            const user = await User.findOne({ email: email })
-            if (user) {
+            const existingUser = await User.exists({ email: email })
+            if (existingUser) {
                 res.status(400).json({
                     success: false,
                     message: "User already exist",
@@ -82,15 +90,24 @@ router.post("/signup", async (req, res) => {
 
 })
 
-router.post("/login", async (req, res) => {
-    const { email, password } = req.body
+router.post("/login", limitLogin, async (req, res) => {
+    const { email, password } = req.body || {}
+    // Objects such as { "$ne": null } must never reach the database query.
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
+        return res.status(400).json({
+            success: false,
+            message: "Email and password are required"
+        })
+    }
+    // Same answer for unknown email and wrong password, so accounts cannot be discovered.
+    const rejectCredentials = () => res.status(401).json({
+        success: false,
+        message: "Invalid email or password"
+    })
     try {
-        const user = await User.findOne({ email })
+        const user = await User.findOne({ email }).select("name email password agentCode")
         if (!user) {
-            res.status(404).json({
-                success: false,
-                message: "Invalid User Credentials"
-            })
+            rejectCredentials()
         } else {
             const isPasswordValid = await bcrypt.compare(password, user.password)
             if (isPasswordValid) {
@@ -105,10 +122,7 @@ router.post("/login", async (req, res) => {
                     user: { id: user._id, name: user.name, email: user.email, agentCode: user.agentCode }
                 });
             } else {
-                res.status(401).json({
-                    success: false,
-                    message: "Invalid Credentials"
-                })
+                rejectCredentials()
             }
         }
     } catch (err) {
@@ -121,36 +135,11 @@ router.post("/login", async (req, res) => {
     }
 })
 
-router.get("/check", async (req, res) => {
-    const authHeader = req.headers.authorization;
-    const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    const token = req.cookies?.accessToken || bearerToken;
-    if (token) {
-        try {
-            const data = jwt.verify(token, process.env.JWT_SECRET);
-            const user = await User.findOne({ email: data.email }).select("-password");
-            if (!user) {
-                return res.status(401).json({
-                    status: false,
-                    message: "User not found"
-                });
-            }
-            return res.status(200).json({
-                status: true,
-                user
-            });
-        } catch (err) {
-            return res.status(403).json({
-                status: false,
-                message: "Forbidden"
-            });
-        }
-    } else {
-        return res.status(401).json({
-            status: false,
-            message: "Unauthorized"
-        });
-    }
+router.get("/check", authMiddleware, (req, res) => {
+    res.status(200).json({
+        status: true,
+        user: req.user
+    });
 });
 
 router.get("/logout", (req, res) => {
