@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import PackPortLogo from "./PackPortLogo";
 import { LayoutDashboard, Terminal, Download, Info, ChevronDown, LogOut, Menu, X, ExternalLink, User, Layers } from "lucide-react";
-import { getAuthHeaders, clearAuthSession, setAuthSession, getStoredUser } from "../lib/auth";
-import { BACKEND_URL } from "@/lib/config";
+import { signOut } from "@/lib/session";
+import { useSession } from "@/hooks/useSession";
 
 export function GithubIcon({ size = 16, className = "" }) {
   return (
@@ -100,7 +100,6 @@ export function OllamaIcon({ size = 18, className = "" }) {
 
 export default function Navbar({
   authenticated: propAuth,
-  setAuthenticated: propSetAuth,
   isDashboard = false,
   onToggleSidebar,
   user: propUser,
@@ -108,82 +107,23 @@ export default function Navbar({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const [internalUser, setInternalUser] = useState(() => getStoredUser() || null);
-  const [internalAuth, setInternalAuth] = useState(() => Boolean(getStoredUser()));
   const profileMenuRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isAuth = propAuth !== undefined ? propAuth : internalAuth;
-  const currentUser = propUser || internalUser;
+  // Pages inside the dashboard layout pass the session down; others look it up here.
+  const session = useSession({ enabled: propAuth === undefined });
+  const isAuth = propAuth ?? session.status === "authenticated";
+  const currentUser = propUser || session.user;
 
-  useEffect(() => {
-    let isMounted = true;
-    if (propAuth === undefined) {
-      async function checkAuthStatus() {
-        try {
-          const backendUrl = BACKEND_URL;
-          const response = await fetch(`${backendUrl}/auth/check`, {
-            method: "GET",
-            headers: getAuthHeaders(),
-            credentials: "include",
-          });
-
-          const data = await response.json();
-          if (isMounted) {
-            if (data.status) {
-              setInternalAuth(true);
-              if (propSetAuth) propSetAuth(true);
-              if (data.user) {
-                setInternalUser(data.user);
-                setAuthSession(undefined, data.user);
-              }
-            } else {
-              clearAuthSession();
-              setInternalAuth(false);
-              if (propSetAuth) propSetAuth(false);
-              setInternalUser(null);
-            }
-          }
-        } catch {
-          if (isMounted) {
-            clearAuthSession();
-            setInternalAuth(false);
-            if (propSetAuth) propSetAuth(false);
-          }
-        }
-      }
-      checkAuthStatus();
-    }
-
-    return () => {
-      isMounted = false;
-    };
-  }, [propAuth, propSetAuth, propUser]);
-
-  async function handleLogout() {
+  function handleLogout() {
+    setProfileDropdownOpen(false);
     if (propOnLogout) {
       propOnLogout();
-      setProfileDropdownOpen(false);
       return;
     }
-    try {
-      const backendUrl = BACKEND_URL;
-      await fetch(`${backendUrl}/auth/logout`, {
-        method: "GET",
-        headers: getAuthHeaders(),
-        credentials: "include",
-      });
-    } catch (e) {
-      console.error("Logout failed:", e);
-    } finally {
-      clearAuthSession();
-      setInternalAuth(false);
-      if (propSetAuth) propSetAuth(false);
-      setInternalUser(null);
-      setProfileDropdownOpen(false);
-      navigate("/auth/login");
-    }
+    signOut();
+    navigate("/auth/login");
   }
 
   useEffect(() => {
