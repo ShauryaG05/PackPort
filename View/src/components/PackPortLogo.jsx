@@ -154,18 +154,18 @@ export default function PackPortLogo({
       <PackPortIcon size={size} />
       <div className="flex flex-col">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-lg tracking-tight text-white flex items-center">
+          <span className="font-display font-semibold text-lg tracking-tight text-[#000000] flex items-center">
             <span>pack</span>
-            <span className="text-blue-500">port</span>
+            <span className="text-[#525252]">port</span>
           </span>
           {showBadge && (
-            <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded border border-slate-700/80 bg-slate-800/80 text-slate-300">
-              v1.0
+            <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full border border-[#e5e5e5] bg-[#fafafa] text-[#737373]">
+              v1.2
             </span>
           )}
         </div>
         {tagline && (
-          <span className="text-[9px] uppercase tracking-widest text-slate-400 font-mono">
+          <span className="text-[9px] uppercase tracking-widest text-[#737373] font-mono">
             Versions • States • Clarity
           </span>
         )}
