@@ -261,13 +261,12 @@ export default function Layout({ children }) {
 
     if (authChecking) {
         return (
-            <div className="min-h-screen bg-background flex flex-col items-center justify-center text-foreground font-sans">
-                <div className="relative mb-5 flex items-center justify-center">
-                    <div className="absolute -inset-2 rounded-2xl bg-[#238636]/15 blur-lg animate-pulse" />
+            <div className="min-h-screen bg-[#ffffff] flex flex-col items-center justify-center text-[#000000] font-sans">
+                <div className="mb-4 flex items-center justify-center">
                     <PackPortLogo size={36} showBadge={false} />
                 </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#7bdb80]" />
+                <div className="flex items-center gap-2 text-xs text-[#737373] font-mono">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#000000]" />
                     <span>Verifying session...</span>
                 </div>
             </div>
@@ -281,68 +280,60 @@ export default function Layout({ children }) {
     const isDashboardRoute = location.pathname === "/dashboard";
 
     return (
-        <div className="flex h-screen w-full bg-[#111317] text-[#c9d1d9] overflow-hidden font-sans">
+        <div className="flex h-screen w-full bg-[#ffffff] text-[#000000] overflow-hidden font-sans">
             {/* Mobile / Flyout Backdrop */}
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs"
+                    className="fixed inset-0 z-50 bg-black/25"
                     onClick={() => setSidebarOpen(false)}
                 />
             )}
 
             {/* SIDEBAR - Accessible across all routes including Dashboard */}
             <aside
-                className={`fixed md:static inset-y-0 left-0 z-50 flex flex-col w-64 shrink-0 bg-[#13151b] border-r border-white/6 transition-transform duration-300 ease-in-out ${
+                className={`fixed md:static inset-y-0 left-0 z-50 flex flex-col w-64 shrink-0 bg-[#ffffff] border-r border-[#e5e5e5] transition-transform duration-300 ease-in-out ${
                     sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
                 }`}
             >
                 {/* Sidebar Header / Brand */}
-                <div className="flex items-center justify-between h-16 px-6 border-b border-white/6 bg-[#161922]/40">
+                <div className="flex items-center justify-between h-14 px-5 border-b border-[#e5e5e5]">
                     <NavLink
                         to="/dashboard"
-                        className="hover:opacity-90 transition-opacity flex items-center gap-2.5"
+                        className="flex items-center gap-2.5"
                         onClick={() => setSidebarOpen(false)}
                     >
-                        <PackPortLogo size={30} showBadge={false} />
-                        <span className="font-bold text-white text-base tracking-tight">PackPort</span>
+                        <PackPortLogo size={28} showBadge={false} />
                     </NavLink>
 
                     <button
                         onClick={() => setSidebarOpen(false)}
-                        className="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                        className="md:hidden p-1.5 rounded-full text-[#525252] active:bg-[#fafafa] cursor-pointer"
                         aria-label="Close sidebar"
                     >
-                        <X size={20} />
+                        <X size={18} />
                     </button>
                 </div>
 
-                {/* Agent Status Card - Dynamic Connection State */}
-                <div className="px-4 pt-5 pb-3">
-                    <div className="rounded-2xl bg-[#1c1f28] border border-white/6 p-3 shadow-inner">
+                {/* Agent Status Card */}
+                <div className="px-4 pt-4 pb-3">
+                    <div className="rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] p-3">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <span className="relative flex h-2 w-2">
-                                    {agentOnline && (
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                    )}
-                                    <span className={`relative inline-flex rounded-full h-2 w-2 ${agentOnline ? "bg-emerald-500" : "bg-gray-500"}`}></span>
-                                </span>
-                                <span className="text-[11px] font-semibold text-gray-300">Telemetry Daemon</span>
+                                <span
+                                    className={`inline-flex rounded-full h-2 w-2 ${
+                                        agentOnline ? "bg-[#27c93f]" : "bg-[#a3a3a3]"
+                                    }`}
+                                />
+                                <span className="text-xs font-medium text-[#000000]">Telemetry Daemon</span>
                             </div>
-                            <span
-                                className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
-                                    agentOnline
-                                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                                        : "bg-gray-500/10 text-gray-400 border-gray-500/30"
-                                }`}
-                            >
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#525252]">
                                 {agentOnline ? "Online" : "Standby"}
                             </span>
                         </div>
                         {user?.agentCode && (
-                            <div className="mt-2 pt-2 border-t border-white/4 flex items-center justify-between text-[10px] font-mono text-gray-400">
-                                <span>Agent ID:</span>
-                                <span className="text-primary font-bold">{user.agentCode}</span>
+                            <div className="mt-2 pt-2 border-t border-[#e5e5e5] flex items-center justify-between text-[11px] font-mono text-[#737373]">
+                                <span>Agent ID</span>
+                                <span className="text-[#000000] font-medium">{user.agentCode}</span>
                             </div>
                         )}
                     </div>
@@ -352,7 +343,7 @@ export default function Layout({ children }) {
                 <div className="flex-1 overflow-y-auto px-3 py-2 space-y-6">
                     {/* Control Center */}
                     <div className="space-y-1">
-                        <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                        <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-[#a3a3a3] mb-2">
                             Control Center
                         </p>
                         <nav className="space-y-1">
@@ -365,22 +356,16 @@ export default function Layout({ children }) {
                                         key={item.path}
                                         to={item.path}
                                         onClick={() => setSidebarOpen(false)}
-                                        className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
+                                        className={`group flex items-center justify-between px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
                                             isActive
-                                                ? "bg-[#282c35] text-white shadow-xs border border-white/8"
-                                                : "text-gray-400 hover:text-white hover:bg-white/4"
+                                                ? "bg-[#000000] text-[#ffffff]"
+                                                : "text-[#525252] active:bg-[#fafafa]"
                                         }`}
                                     >
                                         <div className="flex items-center gap-2.5">
-                                            <Icon
-                                                size={16}
-                                                className={`transition-colors ${
-                                                    isActive ? "text-primary" : "text-gray-400 group-hover:text-gray-200"
-                                                }`}
-                                            />
+                                            <Icon size={16} />
                                             <span>{item.name}</span>
                                         </div>
-                                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
                                     </NavLink>
                                 );
                             })}
@@ -389,8 +374,8 @@ export default function Layout({ children }) {
 
                     {/* Languages & Frameworks */}
                     <div className="space-y-1">
-                        <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">
-                            Languages & Frameworks
+                        <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-[#a3a3a3] mb-2">
+                            Ecosystems
                         </p>
                         <nav className="space-y-1">
                             {secondaryNav.map((item) => {
@@ -401,17 +386,17 @@ export default function Layout({ children }) {
                                         key={item.path}
                                         to={item.path}
                                         onClick={() => setSidebarOpen(false)}
-                                        className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
+                                        className={`flex items-center justify-between px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
                                             isActive
-                                                ? "text-white bg-[#282c35] border border-white/8 shadow-xs"
-                                                : "text-gray-400 hover:text-white hover:bg-white/4"
+                                                ? "bg-[#000000] text-[#ffffff]"
+                                                : "text-[#525252] active:bg-[#fafafa]"
                                         }`}
                                     >
                                         <div className="flex items-center gap-2.5">
-                                            <Icon size={16} className={isActive ? "text-primary" : "text-gray-400"} />
+                                            <Icon size={16} />
                                             <span>{item.name}</span>
                                         </div>
-                                        <ChevronRight size={13} className="text-gray-500" />
+                                        <ChevronRight size={14} className={isActive ? "text-[#ffffff]" : "text-[#a3a3a3]"} />
                                     </NavLink>
                                 );
                             })}
@@ -420,28 +405,26 @@ export default function Layout({ children }) {
                 </div>
 
                 {/* Footer / Real User Profile section */}
-                <div className="p-3 border-t border-white/6 bg-[#161922]/50">
-                    <div className="flex items-center justify-between p-2 rounded-xl bg-[#1c1f28] border border-white/5 transition-all hover:border-white/20 group">
-                        <NavLink to="/user" className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity">
-                            <div className="w-8 h-8 rounded-full bg-linear-to-tr from-amber-500 via-rose-500 to-orange-400 p-[1.5px] shrink-0">
-                                <div className="w-full h-full rounded-full bg-[#111317] flex items-center justify-center font-bold text-xs text-amber-300">
-                                    {user?.name ? user.name[0].toUpperCase() : (user?.email ? user.email[0].toUpperCase() : "U")}
-                                </div>
+                <div className="p-3 border-t border-[#e5e5e5]">
+                    <div className="flex items-center justify-between p-2 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5]">
+                        <NavLink to="/user" className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div className="w-8 h-8 rounded-full bg-[#000000] text-[#ffffff] flex items-center justify-center font-medium text-xs shrink-0">
+                                {user?.name ? user.name[0].toUpperCase() : (user?.email ? user.email[0].toUpperCase() : "U")}
                             </div>
                             <div className="truncate">
-                                <p className="text-xs font-semibold text-white truncate">
+                                <p className="text-xs font-medium text-[#000000] truncate">
                                     {user?.name || (user?.email ? user.email.split('@')[0] : "Developer")}
                                 </p>
-                                <p className="text-[10px] text-gray-400 font-mono truncate">
+                                <p className="text-[11px] text-[#737373] font-mono truncate">
                                     {user?.email || "Local Workstation"}
                                 </p>
                             </div>
                         </NavLink>
                         <Button
                             variant="ghost"
-                            size="icon"
+                            size="icon-sm"
                             onClick={handleLogout}
-                            className="h-7 w-7 text-gray-400 hover:text-red-400 transition-colors shrink-0"
+                            className="text-[#525252] shrink-0"
                             title="Log Out"
                         >
                             <LogOut size={14} />
@@ -451,7 +434,7 @@ export default function Layout({ children }) {
             </aside>
 
             {/* RIGHT SIDE MAIN CONTAINER */}
-            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#111317]">
+            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#ffffff]">
                 {/* Standard Top Navbar only on non-dashboard pages */}
                 {!isDashboardRoute && (
                     <Navbar
@@ -464,7 +447,7 @@ export default function Layout({ children }) {
                 )}
 
                 {/* Dynamic Route Content Area */}
-                <main className={`flex-1 overflow-y-auto ${isDashboardRoute ? "bg-[#111317] p-0" : "bg-background p-4 md:p-8"}`}>
+                <main className={`flex-1 overflow-y-auto bg-[#ffffff] ${isDashboardRoute ? "p-0" : "p-4 md:p-8"}`}>
                     {children || (
                         <Outlet
                             context={{
