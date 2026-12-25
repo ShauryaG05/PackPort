@@ -1,170 +1,93 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-
-@custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-background: #0d1117;
-  --color-on-surface: #f0f6fc;
-  --color-on-surface-variant: #8b949e;
-  --color-surface: #161b22;
-  --color-surface-container: #161b22;
-  --color-surface-container-high: #21262d;
-  --color-surface-container-lowest: #010409;
-  --color-surface-variant: #21262d;
-  --color-outline: #30363d;
-  --color-outline-variant: #21262d;
+  --color-canvas: #ffffff;
+  --color-surface-soft: #fafafa;
+  --color-surface-dark: #171717;
+  --color-hairline: #e5e5e5;
+  --color-hairline-strong: #d4d4d4;
 
-  --color-primary: #2563eb;
-  --color-primary-container: #1f6beb;
+  --color-ink: #000000;
+  --color-ink-deep: #090909;
+  --color-charcoal: #525252;
+  --color-body: #737373;
+  --color-mute: #a3a3a3;
+  --color-on-dark: #ffffff;
+  --color-on-dark-mute: rgba(255, 255, 255, 0.7);
+
+  --color-terminal-red: #ff5f56;
+  --color-terminal-yellow: #ffbd2e;
+  --color-terminal-green: #27c93f;
+  --color-focus-ring: rgba(59, 130, 246, 0.5);
+
+  --color-background: #ffffff;
+  --color-on-surface: #000000;
+  --color-on-surface-variant: #737373;
+  --color-surface: #ffffff;
+  --color-surface-container: #fafafa;
+  --color-surface-container-high: #fafafa;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-variant: #fafafa;
+  --color-outline: #e5e5e5;
+  --color-outline-variant: #d4d4d4;
+
+  --color-primary: #000000;
+  --color-primary-container: #090909;
   --color-on-primary: #ffffff;
   --color-on-primary-container: #ffffff;
-  --color-primary-fixed: #58a6ff;
+  --color-primary-fixed: #000000;
 
-  --color-secondary: #58a6ff;
-  --color-secondary-container: #1f6beb;
+  --color-secondary: #525252;
+  --color-secondary-container: #fafafa;
 
-  --color-tertiary: #38bdf8;
-  --color-error: #f85149;
+  --color-tertiary: #171717;
+  --color-error: #dc2626;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    background-color: #0d1117;
-    color: #c9d1d9;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-    @apply bg-background text-foreground;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--color-hairline);
   }
+
+  *:focus-visible {
+    outline: 2px solid rgba(59, 130, 246, 0.5);
+    outline-offset: 2px;
+  }
+
   html {
-    @apply font-sans;
+    /* 16px up to 1280px wide, growing to 20px on large monitors */
+    font-size: clamp(1rem, 0.75rem + 0.3125vw, 1.25rem);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 }
 
-/* Custom Grid Background Pattern */
-.bg-grid-animated {
-  background-size: 36px 36px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
-  -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
-  @media (prefers-reduced-motion: no-preference) {
-    animation: grid-panning 25s linear infinite;
-  }
+.font-display {
+  font-family: "SF Pro Rounded", ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-@keyframes grid-panning {
-  0% {
-    background-position: 0px 0px;
-  }
-  100% {
-    background-position: 36px 36px;
-  }
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
-/* Light Beam Sweep */
-@keyframes beam-sweep {
-  0% {
-    transform: translateX(-100%) rotate(-15deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.6;
-  }
-  80% {
-    opacity: 0.6;
-  }
-  100% {
-    transform: translateX(200%) rotate(-15deg);
-    opacity: 0;
-  }
-}
-
-.animate-beam-sweep {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: beam-sweep 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-}
-
-/* Floating Glow Orbs */
-@keyframes float-orb-1 {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(40px, -30px) scale(1.1);
-  }
-  66% {
-    transform: translate(-25px, 35px) scale(0.95);
-  }
-}
-
-@keyframes float-orb-2 {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(-35px, 40px) scale(1.15);
-  }
-  66% {
-    transform: translate(30px, -20px) scale(0.9);
-  }
-}
-
-.animate-float-1 {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: float-orb-1 14s ease-in-out infinite;
-  }
-}
-
-.animate-float-2 {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: float-orb-2 18s ease-in-out infinite;
-  }
-}
-
-/* Text Glow Effect */
-.text-glow {
-  text-shadow: 0 0 25px rgba(59, 130, 246, 0.5), 0 0 50px rgba(139, 92, 246, 0.3);
-}
-
-/* Scan Line Animation */
-@keyframes scan {
-  0% {
-    top: 0%;
-    opacity: 0.2;
-  }
-
-  50% {
-    opacity: 0.9;
-  }
-
-  100% {
-    top: 100%;
-    opacity: 0.2;
-  }
-}
-
-.animate-scan {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: scan 4s ease-in-out infinite;
-  }
-}
-
-/* Custom Scrollbar for Terminal */
+/* Minimal Scrollbar for Terminal Cards */
 .terminal-scroll {
-  --scrollbar-thumb: rgba(59, 130, 246, 0.75);
-  --scrollbar-thumb-hover: rgba(59, 130, 246, 0.9);
-  --scrollbar-track: rgba(15, 23, 42, 0.6);
+  --scrollbar-thumb: #d4d4d4;
+  --scrollbar-thumb-hover: #a3a3a3;
+  --scrollbar-track: #fafafa;
 
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -172,7 +95,6 @@
 
 @supports not (scrollbar-color: auto) {
   .terminal-scroll {
-    /* Reset scrollbar-width so browsers without scrollbar-color still render ::-webkit-scrollbar */
     scrollbar-width: auto;
   }
 
@@ -182,12 +104,11 @@
 
   .terminal-scroll::-webkit-scrollbar-track {
     background: var(--scrollbar-track);
-    border-radius: 4px;
   }
 
   .terminal-scroll::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
-    border-radius: 4px;
+    border-radius: 9999px;
   }
 
   .terminal-scroll::-webkit-scrollbar-thumb:hover {
@@ -196,8 +117,8 @@
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-heading: "SF Pro Rounded", ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -229,99 +150,46 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 9999px;
+  --radius-4xl: 9999px;
 }
 
-:root,
-.dark {
-  --background: #0d1117;
-  --foreground: #f0f6fc;
-  --card: #161b22;
-  --card-foreground: #f0f6fc;
-  --popover: #161b22;
-  --popover-foreground: #f0f6fc;
-  --primary: #2563eb;
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000000;
   --primary-foreground: #ffffff;
-  --secondary: #21262d;
-  --secondary-foreground: #f0f6fc;
-  --muted: #21262d;
-  --muted-foreground: #8b949e;
-  --accent: #21262d;
-  --accent-foreground: #f0f6fc;
-  --destructive: #f85149;
-  --border: rgba(240, 246, 252, 0.1);
-  --input: rgba(240, 246, 252, 0.15);
-  --ring: #58a6ff;
-  --chart-1: #58a6ff;
-  --chart-2: #38bdf8;
-  --chart-3: #d29922;
-  --chart-4: #f85149;
-  --chart-5: #a371f7;
-  --radius: 0.625rem;
-  --sidebar: #161b22;
-  --sidebar-foreground: #f0f6fc;
-  --sidebar-primary: #2563eb;
+  --secondary: #fafafa;
+  --secondary-foreground: #000000;
+  --muted: #fafafa;
+  --muted-foreground: #737373;
+  --accent: #fafafa;
+  --accent-foreground: #000000;
+  --destructive: #dc2626;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: rgba(59, 130, 246, 0.5);
+  --chart-1: #000000;
+  --chart-2: #525252;
+  --chart-3: #737373;
+  --chart-4: #a3a3a3;
+  --chart-5: #171717;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #000000;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #21262d;
-  --sidebar-accent-foreground: #f0f6fc;
-  --sidebar-border: rgba(240, 246, 252, 0.1);
-  --sidebar-ring: #58a6ff;
-}
-
-/* Diagonal Stripe Pattern for Executive Badges */
-.bg-diagonal-stripes {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(255, 255, 255, 0.08) 3px,
-    transparent 3px,
-    transparent 6px
-  );
-}
-
-/* Page Corner Curl Effect for Executive Cards */
-.corner-peel {
-  position: relative;
-}
-.corner-peel::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 34px;
-  height: 34px;
-  background: linear-gradient(135deg, #111317 48%, #282d38 50%, #3e4657 100%);
-  border-top-right-radius: 8px;
-  box-shadow: 4px -4px 10px rgba(0, 0, 0, 0.7);
-  pointer-events: none;
-}
-
-/* Glow Utilities */
-.glow-magenta {
-  box-shadow: 0 0 20px -3px rgba(244, 63, 94, 0.45);
-}
-.glow-blue {
-  box-shadow: 0 0 24px -4px rgba(59, 130, 246, 0.5);
-}
-.glow-pin {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: pulse-glow 2.5s infinite;
-  }
-}
-
-@keyframes pulse-glow {
-  0%, 100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.8));
-  }
-  50% {
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 16px rgba(168, 85, 247, 1));
-  }
+  --sidebar-accent: #fafafa;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: rgba(59, 130, 246, 0.5);
 }
