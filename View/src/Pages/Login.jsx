@@ -1,60 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PackPortIcon } from "../components/PackPortLogo";
 import { Eye, EyeOff, RefreshCw, ArrowLeft, AlertCircle } from "lucide-react";
-import { setAuthSession } from "../lib/auth";
-import { BACKEND_URL } from "@/lib/config";
+import { login } from "@/lib/session";
+import { wakeServer } from "@/lib/api";
+import { useSlowNotice } from "@/hooks/useSlowNotice";
 
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState("Input");
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
     const from = useLocation().state?.from;
+    const isSlow = useSlowNotice(loading === "Checking");
+
+    useEffect(wakeServer, []);
 
     async function loginHandler(e) {
         e.preventDefault();
-        setIsSubmitting(true);
-
-        await new Promise((resolve) => setTimeout(resolve, 250));
         setLoading("Checking");
 
-        const backendUrl = BACKEND_URL;
-
         try {
-            const response = await fetch(`${backendUrl}/auth/login`, {
-                method: "POST",
-                headers: {
-                    "content-type": "application/json"
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    email: email,
-                    password: password,
-                })
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-                if (data.token) {
-                    setAuthSession(data.token, data.user);
-                }
-                setLoading("Success");
-                navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("/auth") ? from : "/dashboard", { replace: true });
-            } else {
-                setErrorMessage(data.message || "Invalid credentials. Please try again.");
-                setLoading("Failed");
-            }
+            await login({ email, password });
+            setLoading("Success");
+            navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("/auth") ? from : "/dashboard", { replace: true });
         } catch (err) {
             console.error("Login error:", err);
-            setErrorMessage("Could not connect to the server. Please check your network or try again.");
+            setErrorMessage(err.message);
             setLoading("Failed");
-        } finally {
-            setIsSubmitting(false);
         }
     }
 
@@ -84,7 +59,9 @@ function Login() {
                     <div className="w-full bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-8 flex flex-col items-center justify-center gap-3 text-center">
                         <RefreshCw className="w-7 h-7 animate-spin text-[#000000]" />
                         <h2 className="font-display text-lg font-medium text-[#000000]">Checking credentials</h2>
-                        <p className="text-sm text-[#737373]">Please wait while we verify your account...</p>
+                        <p className="text-sm text-[#737373]">
+                            {isSlow ? "The server is waking up. This can take up to a minute." : "Please wait while we verify your account..."}
+                        </p>
                     </div>
                 ) : loading === "Input" ? (
                     <>
@@ -139,17 +116,9 @@ function Login() {
 
                                 <button
                                     type="submit"
-                                    disabled={isSubmitting}
-                                    className="w-full h-10 px-5 rounded-full font-medium text-sm bg-[#000000] active:bg-[#090909] text-[#ffffff] transition-colors cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:bg-[#fafafa] disabled:text-[#a3a3a3] disabled:cursor-not-allowed"
+                                    className="w-full h-10 px-5 rounded-full font-medium text-sm bg-[#000000] active:bg-[#090909] text-[#ffffff] transition-colors cursor-pointer flex items-center justify-center mt-2"
                                 >
-                                    {isSubmitting ? (
-                                        <>
-                                            <RefreshCw className="w-4 h-4 animate-spin" />
-                                            <span>Signing in...</span>
-                                        </>
-                                    ) : (
-                                        <span>Sign in</span>
-                                    )}
+                                    Sign in
                                 </button>
                             </form>
 
