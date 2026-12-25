@@ -9,8 +9,9 @@ import {
     RefreshCw,
     ArrowLeft,
 } from "lucide-react";
-import { setAuthSession } from "../lib/auth";
-import { BACKEND_URL } from "@/lib/config";
+import { signup } from "@/lib/session";
+import { wakeServer } from "@/lib/api";
+import { useSlowNotice } from "@/hooks/useSlowNotice";
 
 function SuccessVerification({ onRedirect }) {
     const [countdown, setCountdown] = useState(3);
@@ -60,6 +61,9 @@ function Signup() {
     const [errorMessage, setErrorMessage] = useState("");
     const [phase, setPhase] = useState(1);
     const navigate = useNavigate();
+    const isSlow = useSlowNotice(phase === 2);
+
+    useEffect(wakeServer, []);
 
     const getPasswordMetrics = (pass) => {
         let score = 0;
@@ -77,40 +81,15 @@ function Signup() {
     const pwdMetrics = getPasswordMetrics(password);
 
     async function handleSignup(e) {
-        if (e) e.preventDefault();
+        e.preventDefault();
         setPhase(2);
-        const backendUrl = BACKEND_URL;
+
         try {
-            const response = await fetch(`${backendUrl}/auth/signup`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    name: name,
-                    email: email,
-                    password: password,
-                    confirm_password: confirmPassword,
-                    confirmPassword: confirmPassword
-                })
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-                if (data.token) {
-                    setAuthSession(data.token, data.user);
-                }
-                setPhase(3);
-            } else {
-                setErrorMessage(data.message || "Failed to create account. Please try again.");
-                setPhase(4);
-            }
+            await signup({ name, email, password, confirmPassword });
+            setPhase(3);
         } catch (err) {
             console.error("Signup error:", err);
-            setErrorMessage("Network error. Please try again.");
+            setErrorMessage(err.message);
             setPhase(4);
         }
     }
@@ -305,7 +284,9 @@ function Signup() {
                     <div className="w-full bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-8 flex flex-col items-center justify-center gap-3 text-center">
                         <RefreshCw className="w-7 h-7 animate-spin text-[#000000]" />
                         <h2 className="font-display text-lg font-medium text-[#000000]">Creating your account...</h2>
-                        <p className="text-sm text-[#737373]">Setting up your workspace and credentials</p>
+                        <p className="text-sm text-[#737373]">
+                            {isSlow ? "The server is waking up. This can take up to a minute." : "Setting up your workspace and credentials"}
+                        </p>
                     </div>
                 ) : phase === 3 ? (
                     <SuccessVerification onRedirect={() => navigate("/download")} />
