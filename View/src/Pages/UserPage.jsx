@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { io } from "socket.io-client";
+import { createDashboardSocket } from "@/lib/socket";
 import { User, Layers, AlertTriangle, RefreshCw, Copy, Check, CheckCircle2, ExternalLink, Terminal, Activity, Key } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -138,9 +138,8 @@ export default function UserPage() {
   // Real-time Socket.IO room subscription for agent connection & scans
   useEffect(() => {
     if (!user?.agentCode) return;
-    const socket = io(backendUrl);
+    const socket = createDashboardSocket();
 
-    socket.emit("register_dashboard", { agentCode: user.agentCode });
 
     socket.on("agent_status", (payload) => {
       if (typeof payload?.online === "boolean") {
