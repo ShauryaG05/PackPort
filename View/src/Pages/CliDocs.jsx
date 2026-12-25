@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { Search, ChevronDown, ChevronRight, Copy, Check, PanelLeft, Link as LinkIcon, ExternalLink, ShieldCheck, Terminal, X } from "lucide-react";
+import { Search, ChevronDown, ChevronRight, Copy, Check, PanelLeft, Link as LinkIcon, ExternalLink, ShieldCheck, X } from "lucide-react";
 
 export default function CliDocs() {
   const [copiedId, setCopiedId] = useState(null);
@@ -122,59 +122,41 @@ npm update
 `;
 
   return (
-    <div className="min-h-screen bg-background text-[#c9d1d9] font-sans antialiased selection:bg-blue-500/30 selection:text-white">
-      {/* ── 1. Standardized Top Navigation Bar ── */}
+    <div className="min-h-screen bg-[#ffffff] text-[#000000] font-sans antialiased">
       <Navbar />
 
-      {/* ── 2. Dedicated Docs Sub-Header / Utility Toolbar ── */}
-      <div className="h-12 border-b border-white/8 bg-[#0d1117]/95 backdrop-blur-md sticky top-16 z-30 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 text-xs">
-        {/* Left: Sidebar Toggle, Docs Breadcrumb & Version */}
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
+      {/* Docs Sub-Header */}
+      <div className="h-12 border-b border-[#e5e5e5] bg-[#ffffff] sticky top-16 z-30 px-4 sm:px-6 flex items-center justify-between gap-3 text-xs">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             onClick={() => setLeftNavCollapsed(!leftNavCollapsed)}
             title="Toggle Docs Sidebar (⌘B)"
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${
-              leftNavCollapsed
-                ? "bg-white/4 border-white/8 text-zinc-400 hover:text-white hover:bg-white/8"
-                : "bg-blue-500/10 border-blue-500/30 text-blue-400"
-            }`}
+            className="px-3 py-1 rounded-full border border-[#e5e5e5] bg-[#fafafa] text-[#000000] cursor-pointer flex items-center gap-1.5 text-xs font-medium"
             aria-label="Toggle documentation navigation"
           >
-            <PanelLeft size={15} />
-            <span className="hidden sm:inline text-[11px] font-medium">
+            <PanelLeft size={14} />
+            <span className="hidden sm:inline">
               {leftNavCollapsed ? "Show Sidebar" : "Hide Sidebar"}
             </span>
           </button>
 
-          <div className="h-4 w-px bg-white/10 hidden sm:block" />
-
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-zinc-400 font-mono text-[11px] truncate">
-            <Link
-              to="/dashboard"
-              className="hover:text-white transition-colors cursor-pointer hidden md:inline"
-            >
+          <nav className="flex items-center gap-1.5 text-[#737373] font-mono text-xs truncate">
+            <Link to="/dashboard" className="hover:text-[#000000] hidden md:inline">
               Dashboard
             </Link>
-            <span className="hidden md:inline text-zinc-600">/</span>
-            <span className="text-zinc-300 font-medium">Docs</span>
-            <span className="text-zinc-600">/</span>
-            <span className="text-blue-400 font-semibold truncate">CLI Reference</span>
+            <span className="hidden md:inline text-[#d4d4d4]">/</span>
+            <span className="text-[#525252]">Docs</span>
+            <span className="text-[#d4d4d4]">/</span>
+            <span className="text-[#000000] font-medium truncate">CLI Reference</span>
           </nav>
-
-          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/4 border border-white/8 text-zinc-300 text-[10px] font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>v1.2.2 • Free, Pro & Team</span>
-          </div>
         </div>
 
-        {/* Right: Docs Live Search & Markdown Copy */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Search Bar with Keyboard Shortcut */}
+        <div className="flex items-center gap-2.5">
+          {/* Search Pill */}
           <div className="relative w-44 sm:w-60">
             <Search
               size={13}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none"
             />
             <input
               ref={searchInputRef}
@@ -182,37 +164,36 @@ npm update
               placeholder="Search docs (e.g. pip, npm)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-8 py-1.5 rounded-lg bg-[#14161f] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all font-sans"
+              className="w-full h-8 pl-8 pr-8 rounded-full bg-[#fafafa] focus:bg-[#ffffff] border border-[#e5e5e5] text-xs text-[#000000] placeholder-[#a3a3a3] focus:outline-none focus:ring-2 focus:ring-[rgba(59,130,246,0.5)] transition-colors"
             />
             {searchQuery ? (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-0.5 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#000000] p-0.5 cursor-pointer"
                 title="Clear search"
               >
                 <X size={12} />
               </button>
             ) : (
-              <kbd className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border border-white/10 bg-white/4 text-[9px] text-zinc-400 font-mono pointer-events-none hidden sm:inline">
+              <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[10px] text-[#737373] font-mono pointer-events-none hidden sm:inline">
                 /
               </kbd>
             )}
           </div>
 
-          {/* Quick Copy Markdown */}
           <button
             onClick={() => handleCopy(fullMarkdownDoc, "copy-md-top")}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/4 hover:bg-white/8 border border-white/8 text-xs font-medium text-zinc-300 hover:text-white transition-all cursor-pointer shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[#ffffff] border border-[#d4d4d4] text-xs font-medium text-[#000000] cursor-pointer shrink-0"
             title="Copy full document as Markdown"
           >
             {copiedId === "copy-md-top" ? (
               <>
-                <Check size={13} className="text-emerald-400" />
-                <span className="text-emerald-400 font-medium">Copied!</span>
+                <Check size={13} />
+                <span>Copied</span>
               </>
             ) : (
               <>
-                <Copy size={13} />
+                <Copy size={13} className="text-[#737373]" />
                 <span>Copy Markdown</span>
               </>
             )}
@@ -220,19 +201,19 @@ npm update
         </div>
       </div>
 
-      {/* ── 3. Mobile Section Navigation Strip ── */}
+      {/* Mobile Section Strip */}
       <nav
         aria-label="Documentation sections"
-        className="md:hidden sticky top-28 z-20 flex gap-1 overflow-x-auto border-b border-white/8 bg-[#0d1117]/95 backdrop-blur-md px-3 py-2 text-xs whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="md:hidden sticky top-26 z-20 flex gap-1.5 overflow-x-auto border-b border-[#e5e5e5] bg-[#ffffff] px-3 py-2 text-xs whitespace-nowrap"
       >
         {tocItems.map((item) => (
           <a
             key={item.id}
             href={`#${item.id}`}
-            className={`shrink-0 rounded-lg px-2.5 py-1.5 transition-colors font-medium ${
+            className={`shrink-0 rounded-full px-3 py-1 font-medium transition-colors ${
               activeSection === item.id
-                ? "bg-blue-500/15 text-blue-300 border border-blue-500/30"
-                : "text-zinc-400 hover:bg-white/5 hover:text-white"
+                ? "bg-[#000000] text-[#ffffff]"
+                : "text-[#525252] bg-[#fafafa]"
             }`}
           >
             {item.label}
@@ -240,189 +221,172 @@ npm update
         ))}
       </nav>
 
-      {/* ── 4. Main 3-Column Docs Layout ── */}
-      <div className="mx-auto flex w-full max-w-[1440px]">
-        {/* Left Sub-Sidebar (Collapsible) */}
+      {/* Main 3-Column Docs Layout */}
+      <div className="mx-auto flex w-full max-w-[1280px]">
+        {/* Left Sub-Sidebar */}
         {!leftNavCollapsed && (
-          <aside className="w-64 shrink-0 border-r border-white/8 p-5 hidden md:block sticky top-28 h-[calc(100vh-112px)] overflow-y-auto">
+          <aside className="w-64 shrink-0 border-r border-[#e5e5e5] p-5 hidden md:block sticky top-28 h-[calc(100vh-7rem)] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <h2 className="text-xs font-medium uppercase tracking-wider text-[#737373]">
                 Package Managers
               </h2>
-              <span className="text-[10px] font-mono text-zinc-500">v1.2</span>
+              <span className="text-[11px] font-mono text-[#a3a3a3]">v1.2</span>
             </div>
 
             <nav className="space-y-1 text-xs">
-              {/* Quickstart item */}
               <a
                 href="#quickstart"
-                className={`flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
+                className={`flex items-center justify-between px-3 py-2 rounded-full font-medium transition-colors ${
                   activeSection === "quickstart"
-                    ? "text-blue-400 bg-blue-500/10 border border-blue-500/20"
-                    : "text-zinc-300 hover:text-white hover:bg-white/4"
+                    ? "bg-[#000000] text-[#ffffff]"
+                    : "text-[#525252]"
                 }`}
               >
                 <span>Quickstart Guide</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/6 text-zinc-400">
-                  CLI
-                </span>
+                <span className="text-[10px] font-mono opacity-75">CLI</span>
               </a>
 
-              {/* Accordion 1: Getting Started */}
               <div className="pt-1">
                 <button
                   onClick={() => toggleNav("gettingStarted")}
-                  className="w-full flex items-center justify-between px-2.5 py-2 text-zinc-300 hover:text-white hover:bg-white/4 rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-[#000000] rounded-full cursor-pointer font-medium"
                 >
-                  <span className="font-semibold">Getting started</span>
+                  <span>Getting started</span>
                   {expandedNav.gettingStarted ? (
-                    <ChevronDown size={14} className="text-zinc-400" />
+                    <ChevronDown size={14} className="text-[#737373]" />
                   ) : (
-                    <ChevronRight size={14} className="text-zinc-400" />
+                    <ChevronRight size={14} className="text-[#737373]" />
                   )}
                 </button>
                 {expandedNav.gettingStarted && (
-                  <div className="ml-3 pl-2 border-l border-white/8 mt-1 space-y-1">
+                  <div className="ml-3 pl-2.5 border-l border-[#e5e5e5] mt-1 space-y-1">
                     <a
                       href="#introduction"
-                      className={`block px-2.5 py-1.5 rounded-lg transition-colors ${
+                      className={`block px-3 py-1.5 rounded-full ${
                         activeSection === "introduction"
-                          ? "text-blue-400 font-medium bg-blue-500/10"
-                          : "text-zinc-400 hover:text-white hover:bg-white/4"
+                          ? "bg-[#fafafa] text-[#000000] font-medium"
+                          : "text-[#737373]"
                       }`}
                     >
                       Introduction
                     </a>
-                    <a
-                      href="#quickstart"
-                      className="block px-2.5 py-1.5 text-zinc-400 hover:text-white hover:bg-white/4 rounded-lg transition-colors"
-                    >
+                    <a href="#quickstart" className="block px-3 py-1.5 text-[#737373] rounded-full">
                       Core Architecture
                     </a>
                   </div>
                 )}
               </div>
 
-              {/* Accordion 2: Python */}
               <div>
                 <button
                   onClick={() => toggleNav("python")}
-                  className="w-full flex items-center justify-between px-2.5 py-2 text-zinc-300 hover:text-white hover:bg-white/4 rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-[#000000] rounded-full cursor-pointer font-medium"
                 >
-                  <span className="font-semibold">Python (pip & poetry)</span>
+                  <span>Python (pip &amp; poetry)</span>
                   {expandedNav.python ? (
-                    <ChevronDown size={14} className="text-zinc-400" />
+                    <ChevronDown size={14} className="text-[#737373]" />
                   ) : (
-                    <ChevronRight size={14} className="text-zinc-400" />
+                    <ChevronRight size={14} className="text-[#737373]" />
                   )}
                 </button>
                 {expandedNav.python && (
-                  <div className="ml-3 pl-2 border-l border-white/8 mt-1 space-y-1">
+                  <div className="ml-3 pl-2.5 border-l border-[#e5e5e5] mt-1 space-y-1">
                     <a
                       href="#python-pip"
-                      className={`block px-2.5 py-1.5 rounded-lg transition-colors ${
+                      className={`block px-3 py-1.5 rounded-full ${
                         activeSection === "python-pip"
-                          ? "text-blue-400 font-medium bg-blue-500/10"
-                          : "text-zinc-400 hover:text-white hover:bg-white/4"
+                          ? "bg-[#fafafa] text-[#000000] font-medium"
+                          : "text-[#737373]"
                       }`}
                     >
                       pip outdated
                     </a>
-                    <a
-                      href="#python-pip"
-                      className="block px-2.5 py-1.5 text-zinc-400 hover:text-white hover:bg-white/4 rounded-lg transition-colors"
-                    >
+                    <a href="#python-pip" className="block px-3 py-1.5 text-[#737373] rounded-full">
                       pip install --upgrade
                     </a>
                   </div>
                 )}
               </div>
 
-              {/* Accordion 3: Node.js */}
               <div>
                 <button
                   onClick={() => toggleNav("nodejs")}
-                  className="w-full flex items-center justify-between px-2.5 py-2 text-zinc-300 hover:text-white hover:bg-white/4 rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-[#000000] rounded-full cursor-pointer font-medium"
                 >
-                  <span className="font-semibold">Node.js ecosystem</span>
+                  <span>Node.js ecosystem</span>
                   {expandedNav.nodejs ? (
-                    <ChevronDown size={14} className="text-zinc-400" />
+                    <ChevronDown size={14} className="text-[#737373]" />
                   ) : (
-                    <ChevronRight size={14} className="text-zinc-400" />
+                    <ChevronRight size={14} className="text-[#737373]" />
                   )}
                 </button>
                 {expandedNav.nodejs && (
-                  <div className="ml-3 pl-2 border-l border-white/8 mt-1 space-y-1">
+                  <div className="ml-3 pl-2.5 border-l border-[#e5e5e5] mt-1 space-y-1">
                     <a
                       href="#nodejs-npm"
-                      className={`block px-2.5 py-1.5 rounded-lg transition-colors ${
+                      className={`block px-3 py-1.5 rounded-full ${
                         activeSection === "nodejs-npm"
-                          ? "text-blue-400 font-medium bg-blue-500/10"
-                          : "text-zinc-400 hover:text-white hover:bg-white/4"
+                          ? "bg-[#fafafa] text-[#000000] font-medium"
+                          : "text-[#737373]"
                       }`}
                     >
-                      npm outdated & update
+                      npm outdated &amp; update
                     </a>
-                    <a
-                      href="#nodejs-npm"
-                      className="block px-2.5 py-1.5 text-zinc-400 hover:text-white hover:bg-white/4 rounded-lg transition-colors"
-                    >
-                      pnpm & yarn
+                    <a href="#nodejs-npm" className="block px-3 py-1.5 text-[#737373] rounded-full">
+                      pnpm &amp; yarn
                     </a>
                   </div>
                 )}
               </div>
 
-              {/* Accordion 4: Rust & Go */}
               <div>
                 <button
                   onClick={() => toggleNav("rustGo")}
-                  className="w-full flex items-center justify-between px-2.5 py-2 text-zinc-300 hover:text-white hover:bg-white/4 rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-[#000000] rounded-full cursor-pointer font-medium"
                 >
-                  <span className="font-semibold">Rust & Go</span>
+                  <span>Rust &amp; Go</span>
                   {expandedNav.rustGo ? (
-                    <ChevronDown size={14} className="text-zinc-400" />
+                    <ChevronDown size={14} className="text-[#737373]" />
                   ) : (
-                    <ChevronRight size={14} className="text-zinc-400" />
+                    <ChevronRight size={14} className="text-[#737373]" />
                   )}
                 </button>
                 {expandedNav.rustGo && (
-                  <div className="ml-3 pl-2 border-l border-white/8 mt-1 space-y-1">
+                  <div className="ml-3 pl-2.5 border-l border-[#e5e5e5] mt-1 space-y-1">
                     <a
                       href="#rust-cargo"
-                      className={`block px-2.5 py-1.5 rounded-lg transition-colors ${
+                      className={`block px-3 py-1.5 rounded-full ${
                         activeSection === "rust-cargo"
-                          ? "text-blue-400 font-medium bg-blue-500/10"
-                          : "text-zinc-400 hover:text-white hover:bg-white/4"
+                          ? "bg-[#fafafa] text-[#000000] font-medium"
+                          : "text-[#737373]"
                       }`}
                     >
-                      cargo outdated & update
+                      cargo outdated &amp; update
                     </a>
                     <a
                       href="#go-modules"
-                      className={`block px-2.5 py-1.5 rounded-lg transition-colors ${
+                      className={`block px-3 py-1.5 rounded-full ${
                         activeSection === "go-modules"
-                          ? "text-blue-400 font-medium bg-blue-500/10"
-                          : "text-zinc-400 hover:text-white hover:bg-white/4"
+                          ? "bg-[#fafafa] text-[#000000] font-medium"
+                          : "text-[#737373]"
                       }`}
                     >
-                      go get -u & go mod tidy
+                      go get -u &amp; go mod tidy
                     </a>
                   </div>
                 )}
               </div>
 
-              {/* Additional Sections */}
-              <div className="pt-4 border-t border-white/8 mt-4 space-y-1">
+              <div className="pt-4 border-t border-[#e5e5e5] mt-4">
                 <a
                   href="#next-steps"
-                  className={`block px-2.5 py-2 rounded-xl transition-colors ${
+                  className={`block px-3 py-2 rounded-full ${
                     activeSection === "next-steps"
-                      ? "text-blue-400 font-medium bg-blue-500/10"
-                      : "text-zinc-400 hover:text-white hover:bg-white/4"
+                      ? "bg-[#fafafa] text-[#000000] font-medium"
+                      : "text-[#737373]"
                   }`}
                 >
-                  Reference & Safety
+                  Reference &amp; Safety
                 </a>
               </div>
             </nav>
@@ -430,118 +394,104 @@ npm update
         )}
 
         {/* Center Article Reading Column */}
-        <main className="flex-1 min-w-0 px-4 py-8 sm:px-6 md:px-12 md:py-10 max-w-4xl">
-          {/* Article Hero */}
-          <div className="pb-6 border-b border-white/8 mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-mono text-blue-400 font-semibold mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-              <span>Developer Reference</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+        <main className="flex-1 min-w-0 px-4 py-8 sm:px-6 md:px-12 md:py-12 max-w-[720px] mx-auto">
+          <div className="pb-6 border-b border-[#e5e5e5] mb-10">
+            <h1 className="font-display text-[28px] sm:text-[36px] font-medium text-[#000000] leading-[1.15]">
               Quickstart for Package Updates
             </h1>
-            <p className="text-base text-zinc-400 mt-2 font-normal leading-relaxed">
+            <p className="text-base text-[#737373] mt-3 leading-[1.5]">
               Inspect outdated dependencies, upgrade packages, and lock telemetry across all your project runtimes.
             </p>
           </div>
 
-          {/* Section 1: Introduction */}
-          <section id="introduction" className="space-y-4 mb-14 scroll-mt-36">
+          <section id="introduction" className="space-y-4 mb-14 scroll-mt-32">
             <div className="flex items-center gap-2 group">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-2xl font-semibold text-[#000000]">
                 Introduction
               </h2>
-              <a
-                href="#introduction"
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-blue-400 transition-opacity"
-              >
+              <a href="#introduction" className="opacity-0 group-hover:opacity-100 text-[#a3a3a3] hover:text-[#000000]">
                 <LinkIcon size={16} />
               </a>
             </div>
 
-            <p className="text-sm leading-relaxed text-zinc-300">
-              In modern software projects, packages frequently release security patches, performance improvements, and bug fixes. PackPort connects with your background agent (<code className="text-blue-400 font-mono bg-white/6 px-1.5 py-0.5 rounded border border-white/10">packport-agent</code>) to run package manager audits and keep versions up to date.
+            <p className="text-base leading-[1.5] text-[#525252]">
+              In modern software projects, packages frequently release security patches, performance improvements, and bug fixes. PackPort connects with your background agent (<code className="text-[#000000] font-mono bg-[#fafafa] px-1.5 py-0.5 rounded-[6px] border border-[#e5e5e5] text-sm">packport-agent</code>) to run package manager audits and keep versions up to date.
             </p>
 
-            <p className="text-sm leading-relaxed text-zinc-300">
+            <p className="text-base leading-[1.5] text-[#525252]">
               From this guide, you will learn the standard CLI commands to check which packages are outdated, how to inspect differences in JSON format, and how to safely perform upgrades without breaking production lockfiles.
             </p>
           </section>
 
-          {/* Section 2: Quickstart Steps */}
-          <section id="quickstart" className="space-y-6 mb-14 scroll-mt-36">
+          <section id="quickstart" className="space-y-6 mb-14 scroll-mt-32">
             <div className="flex items-center gap-2 group">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-2xl font-semibold text-[#000000]">
                 Quickstart commands
               </h2>
-              <a
-                href="#quickstart"
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-blue-400 transition-opacity"
-              >
+              <a href="#quickstart" className="opacity-0 group-hover:opacity-100 text-[#a3a3a3] hover:text-[#000000]">
                 <LinkIcon size={16} />
               </a>
             </div>
 
-            {/* Step 1 */}
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-blue-600/30 border border-blue-500/50 text-blue-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-[#000000] text-[#ffffff] text-xs font-medium flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-base font-medium text-[#000000]">
                     Link your local machine using your Agent Code
                   </p>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-sm text-[#737373] mt-0.5">
                     Copy your unique Agent Code from the Dashboard profile and pair your machine.
                   </p>
                 </div>
               </div>
 
-              {/* Code Box */}
-              <div className="ml-9 rounded-2xl bg-[#141620] border border-white/10 overflow-hidden shadow-lg">
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/8 bg-[#181a26]/70 text-xs font-mono text-zinc-400">
-                  <span className="flex items-center gap-2">
-                    <Terminal size={13} className="text-blue-400" />
-                    <span>Terminal</span>
-                  </span>
+              <div className="ml-9 rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#e5e5e5] bg-[#fafafa] text-xs font-mono text-[#737373]">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
+                    <span className="ml-2">Terminal</span>
+                  </div>
                   <button
                     onClick={() => handleCopy("packport link <your-agent-code> && packport start", "agent-sync")}
-                    className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
+                    className="flex items-center gap-1 text-[#000000] cursor-pointer"
                   >
                     {copiedId === "agent-sync" ? (
                       <>
-                        <Check size={13} className="text-emerald-400" />
-                        <span className="text-emerald-400 font-semibold">Copied!</span>
+                        <Check size={13} />
+                        <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy size={13} />
+                        <Copy size={13} className="text-[#737373]" />
                         <span>Copy</span>
                       </>
                     )}
                   </button>
                 </div>
-                <div className="p-4 font-mono text-xs text-emerald-400 select-all overflow-x-auto space-y-1">
-                  <div><span className="text-zinc-500 select-none mr-2"># 1. Link machine once</span></div>
-                  <div><span className="text-zinc-500 select-none mr-2">$</span>packport link &lt;your-agent-code&gt;</div>
-                  <div className="pt-2"><span className="text-zinc-500 select-none mr-2"># 2. Start telemetry daemon</span></div>
-                  <div><span className="text-zinc-500 select-none mr-2">$</span>packport start</div>
+                <div className="p-4 font-mono text-sm text-[#000000] select-all overflow-x-auto space-y-1">
+                  <div className="text-[#a3a3a3] select-none"># 1. Link machine once</div>
+                  <div>$ packport link &lt;your-agent-code&gt;</div>
+                  <div className="pt-2 text-[#a3a3a3] select-none"># 2. Start telemetry daemon</div>
+                  <div>$ packport start</div>
                 </div>
               </div>
             </div>
 
-            {/* Step 2 */}
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-blue-600/30 border border-blue-500/50 text-blue-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-[#000000] text-[#ffffff] text-xs font-medium flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-base font-medium text-[#000000]">
                     Inspect outdated packages in your active environment
                   </p>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-sm text-[#737373] mt-0.5">
                     Execute the language-specific inspection commands below.
                   </p>
                 </div>
@@ -549,253 +499,192 @@ npm update
             </div>
           </section>
 
-          {/* Section 3: Python */}
-          <section id="python-pip" className="space-y-5 mb-14 scroll-mt-36 border-t border-white/8 pt-8">
+          <section id="python-pip" className="space-y-5 mb-14 scroll-mt-32 border-t border-[#e5e5e5] pt-8">
             <div className="flex items-center gap-2 group">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
-                Python (pip & poetry)
+              <h2 className="font-display text-2xl font-semibold text-[#000000]">
+                Python (pip &amp; poetry)
               </h2>
-              <a
-                href="#python-pip"
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-blue-400 transition-opacity"
-              >
+              <a href="#python-pip" className="opacity-0 group-hover:opacity-100 text-[#a3a3a3] hover:text-[#000000]">
                 <LinkIcon size={16} />
               </a>
             </div>
 
-            <p className="text-sm text-zinc-300 leading-relaxed">
-              Python packages managed by <code className="text-sky-300 font-mono bg-white/6 px-1.5 py-0.5 rounded border border-white/10">pip</code> can report their versions directly as JSON:
+            <p className="text-base text-[#525252] leading-[1.5]">
+              Python packages managed by <code className="text-[#000000] font-mono bg-[#fafafa] px-1.5 py-0.5 rounded-[6px] border border-[#e5e5e5] text-sm">pip</code> can report their versions directly as JSON:
             </p>
 
-            {/* Command 1 */}
-            <div className="rounded-2xl bg-[#141620] border border-white/10 overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/8 bg-[#181a26]/70 text-xs font-mono text-zinc-400">
-                <span>Check Outdated Packages (JSON Format)</span>
-                <button
-                  onClick={() =>
-                    handleCopy("python3 -m pip list --outdated --format=json", "py-check")
-                  }
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
-                >
-                  {copiedId === "py-check" ? (
-                    <Check size={13} className="text-emerald-400" />
-                  ) : (
-                    <Copy size={13} />
-                  )}
-                  <span>{copiedId === "py-check" ? "Copied" : "Copy"}</span>
-                </button>
+            {[
+              {
+                title: "Check Outdated Packages (JSON Format)",
+                cmd: "python3 -m pip list --outdated --format=json",
+                id: "py-check",
+              },
+              {
+                title: "Upgrade Specific Package to Latest",
+                cmd: "python3 -m pip install --upgrade <package_name>",
+                id: "py-up",
+              },
+            ].map((block) => (
+              <div key={block.id} className="rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#e5e5e5] bg-[#fafafa] text-xs font-mono text-[#737373]">
+                  <span>{block.title}</span>
+                  <button
+                    onClick={() => handleCopy(block.cmd, block.id)}
+                    className="flex items-center gap-1 text-[#000000] cursor-pointer"
+                  >
+                    {copiedId === block.id ? <Check size={13} /> : <Copy size={13} className="text-[#737373]" />}
+                    <span>{copiedId === block.id ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+                <div className="p-4 font-mono text-sm text-[#000000] select-all overflow-x-auto">
+                  <span className="text-[#a3a3a3] select-none mr-2">$</span>
+                  {block.cmd}
+                </div>
               </div>
-              <div className="p-4 font-mono text-xs text-emerald-400 select-all overflow-x-auto">
-                <span className="text-zinc-500 select-none mr-2">$</span>
-                python3 -m pip list --outdated --format=json
-              </div>
-            </div>
-
-            {/* Command 2 */}
-            <div className="rounded-2xl bg-[#141620] border border-white/10 overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/8 bg-[#181a26]/70 text-xs font-mono text-zinc-400">
-                <span>Upgrade Specific Package to Latest</span>
-                <button
-                  onClick={() =>
-                    handleCopy("python3 -m pip install --upgrade <package_name>", "py-up")
-                  }
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
-                >
-                  {copiedId === "py-up" ? (
-                    <Check size={13} className="text-emerald-400" />
-                  ) : (
-                    <Copy size={13} />
-                  )}
-                  <span>{copiedId === "py-up" ? "Copied" : "Copy"}</span>
-                </button>
-              </div>
-              <div className="p-4 font-mono text-xs text-emerald-400 select-all overflow-x-auto">
-                <span className="text-zinc-500 select-none mr-2">$</span>
-                python3 -m pip install --upgrade &lt;package_name&gt;
-              </div>
-            </div>
+            ))}
           </section>
 
-          {/* Section 4: Node.js */}
-          <section id="nodejs-npm" className="space-y-5 mb-14 scroll-mt-36 border-t border-white/8 pt-8">
+          <section id="nodejs-npm" className="space-y-5 mb-14 scroll-mt-32 border-t border-[#e5e5e5] pt-8">
             <div className="flex items-center gap-2 group">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-2xl font-semibold text-[#000000]">
                 Node.js (npm, pnpm, yarn, bun)
               </h2>
-              <a
-                href="#nodejs-npm"
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-blue-400 transition-opacity"
-              >
+              <a href="#nodejs-npm" className="opacity-0 group-hover:opacity-100 text-[#a3a3a3] hover:text-[#000000]">
                 <LinkIcon size={16} />
               </a>
             </div>
 
-            <p className="text-sm text-zinc-300 leading-relaxed">
-              In Node.js applications, use <code className="text-emerald-300 font-mono bg-white/6 px-1.5 py-0.5 rounded border border-white/10">npm outdated</code> to view the currently installed version versus the maximum allowed by your <code className="text-zinc-300 font-mono">package.json</code>:
+            <p className="text-base text-[#525252] leading-[1.5]">
+              In Node.js applications, use <code className="text-[#000000] font-mono bg-[#fafafa] px-1.5 py-0.5 rounded-[6px] border border-[#e5e5e5] text-sm">npm outdated</code> to view the currently installed version versus the maximum allowed by your <code className="font-mono text-sm text-[#000000]">package.json</code>:
             </p>
 
-            <div className="rounded-2xl bg-[#141620] border border-white/10 overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/8 bg-[#181a26]/70 text-xs font-mono text-zinc-400">
-                <span>Check npm Dependencies</span>
-                <button
-                  onClick={() => handleCopy("npm outdated --json", "npm-out")}
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
-                >
-                  {copiedId === "npm-out" ? (
-                    <Check size={13} className="text-emerald-400" />
-                  ) : (
-                    <Copy size={13} />
-                  )}
-                  <span>{copiedId === "npm-out" ? "Copied" : "Copy"}</span>
-                </button>
+            {[
+              {
+                title: "Check npm Dependencies",
+                cmd: "npm outdated --json",
+                id: "npm-out",
+              },
+              {
+                title: "Interactive Major Upgrade (npm-check-updates)",
+                cmd: "npx npm-check-updates -u && npm install",
+                id: "ncu",
+              },
+            ].map((block) => (
+              <div key={block.id} className="rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#e5e5e5] bg-[#fafafa] text-xs font-mono text-[#737373]">
+                  <span>{block.title}</span>
+                  <button
+                    onClick={() => handleCopy(block.cmd, block.id)}
+                    className="flex items-center gap-1 text-[#000000] cursor-pointer"
+                  >
+                    {copiedId === block.id ? <Check size={13} /> : <Copy size={13} className="text-[#737373]" />}
+                    <span>{copiedId === block.id ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+                <div className="p-4 font-mono text-sm text-[#000000] select-all overflow-x-auto">
+                  <span className="text-[#a3a3a3] select-none mr-2">$</span>
+                  {block.cmd}
+                </div>
               </div>
-              <div className="p-4 font-mono text-xs text-emerald-400 select-all overflow-x-auto">
-                <span className="text-zinc-500 select-none mr-2">$</span>
-                npm outdated --json
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-[#141620] border border-white/10 overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/8 bg-[#181a26]/70 text-xs font-mono text-zinc-400">
-                <span>Interactive Major Upgrade (npm-check-updates)</span>
-                <button
-                  onClick={() => handleCopy("npx npm-check-updates -u && npm install", "ncu")}
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
-                >
-                  {copiedId === "ncu" ? (
-                    <Check size={13} className="text-emerald-400" />
-                  ) : (
-                    <Copy size={13} />
-                  )}
-                  <span>{copiedId === "ncu" ? "Copied" : "Copy"}</span>
-                </button>
-              </div>
-              <div className="p-4 font-mono text-xs text-emerald-400 select-all overflow-x-auto">
-                <span className="text-zinc-500 select-none mr-2">$</span>
-                npx npm-check-updates -u &amp;&amp; npm install
-              </div>
-            </div>
+            ))}
           </section>
 
-          {/* Section 5: Rust */}
-          <section id="rust-cargo" className="space-y-5 mb-14 scroll-mt-36 border-t border-white/8 pt-8">
+          <section id="rust-cargo" className="space-y-5 mb-14 scroll-mt-32 border-t border-[#e5e5e5] pt-8">
             <div className="flex items-center gap-2 group">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-2xl font-semibold text-[#000000]">
                 Rust (cargo)
               </h2>
-              <a
-                href="#rust-cargo"
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-blue-400 transition-opacity"
-              >
+              <a href="#rust-cargo" className="opacity-0 group-hover:opacity-100 text-[#a3a3a3] hover:text-[#000000]">
                 <LinkIcon size={16} />
               </a>
             </div>
 
-            <div className="rounded-2xl bg-[#141620] border border-white/10 overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/8 bg-[#181a26]/70 text-xs font-mono text-zinc-400">
+            <div className="rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#e5e5e5] bg-[#fafafa] text-xs font-mono text-[#737373]">
                 <span>Cargo Update</span>
                 <button
                   onClick={() => handleCopy("cargo update", "cargo-up")}
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
+                  className="flex items-center gap-1 text-[#000000] cursor-pointer"
                 >
-                  {copiedId === "cargo-up" ? (
-                    <Check size={13} className="text-emerald-400" />
-                  ) : (
-                    <Copy size={13} />
-                  )}
+                  {copiedId === "cargo-up" ? <Check size={13} /> : <Copy size={13} className="text-[#737373]" />}
                   <span>{copiedId === "cargo-up" ? "Copied" : "Copy"}</span>
                 </button>
               </div>
-              <div className="p-4 font-mono text-xs text-emerald-400 select-all overflow-x-auto">
-                <span className="text-zinc-500 select-none mr-2">$</span>
+              <div className="p-4 font-mono text-sm text-[#000000] select-all overflow-x-auto">
+                <span className="text-[#a3a3a3] select-none mr-2">$</span>
                 cargo update
               </div>
             </div>
           </section>
 
-          {/* Section 6: Go */}
-          <section id="go-modules" className="space-y-5 mb-14 scroll-mt-36 border-t border-white/8 pt-8">
+          <section id="go-modules" className="space-y-5 mb-14 scroll-mt-32 border-t border-[#e5e5e5] pt-8">
             <div className="flex items-center gap-2 group">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-2xl font-semibold text-[#000000]">
                 Go (modules)
               </h2>
-              <a
-                href="#go-modules"
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-blue-400 transition-opacity"
-              >
+              <a href="#go-modules" className="opacity-0 group-hover:opacity-100 text-[#a3a3a3] hover:text-[#000000]">
                 <LinkIcon size={16} />
               </a>
             </div>
 
-            <div className="rounded-2xl bg-[#141620] border border-white/10 overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/8 bg-[#181a26]/70 text-xs font-mono text-zinc-400">
+            <div className="rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#e5e5e5] bg-[#fafafa] text-xs font-mono text-[#737373]">
                 <span>Update Go Modules</span>
                 <button
                   onClick={() => handleCopy("go get -u ./... && go mod tidy", "go-up")}
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
+                  className="flex items-center gap-1 text-[#000000] cursor-pointer"
                 >
-                  {copiedId === "go-up" ? (
-                    <Check size={13} className="text-emerald-400" />
-                  ) : (
-                    <Copy size={13} />
-                  )}
+                  {copiedId === "go-up" ? <Check size={13} /> : <Copy size={13} className="text-[#737373]" />}
                   <span>{copiedId === "go-up" ? "Copied" : "Copy"}</span>
                 </button>
               </div>
-              <div className="p-4 font-mono text-xs text-emerald-400 select-all overflow-x-auto">
-                <span className="text-zinc-500 select-none mr-2">$</span>
+              <div className="p-4 font-mono text-sm text-[#000000] select-all overflow-x-auto">
+                <span className="text-[#a3a3a3] select-none mr-2">$</span>
                 go get -u ./... &amp;&amp; go mod tidy
               </div>
             </div>
           </section>
 
-          {/* Section 7: Next Steps & Safety Alert */}
-          <section id="next-steps" className="space-y-5 mb-16 scroll-mt-36 border-t border-white/8 pt-8">
+          <section id="next-steps" className="space-y-5 mb-16 scroll-mt-32 border-t border-[#e5e5e5] pt-8">
             <div className="flex items-center gap-2 group">
-              <h2 className="text-2xl font-bold text-white tracking-tight">
-                Next steps & best practices
+              <h2 className="font-display text-2xl font-semibold text-[#000000]">
+                Next steps &amp; best practices
               </h2>
-              <a
-                href="#next-steps"
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-blue-400 transition-opacity"
-              >
+              <a href="#next-steps" className="opacity-0 group-hover:opacity-100 text-[#a3a3a3] hover:text-[#000000]">
                 <LinkIcon size={16} />
               </a>
             </div>
 
-            <div className="rounded-2xl bg-[#141620] border border-white/10 p-5 space-y-3 shadow-lg">
-              <div className="flex items-center gap-2 text-blue-400 text-sm font-semibold">
+            <div className="rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] p-6 space-y-3">
+              <div className="flex items-center gap-2 text-[#000000] text-base font-medium">
                 <ShieldCheck size={18} />
-                <span>Verification & Lockfile Hygiene</span>
+                <span>Verification &amp; Lockfile Hygiene</span>
               </div>
-              <ul className="text-xs text-zinc-300 space-y-2 list-disc list-inside leading-relaxed">
+              <ul className="text-sm text-[#525252] space-y-2 list-disc list-inside leading-[1.5]">
                 <li>Always run your automated test suite prior to committing version upgrades.</li>
-                <li>Ensure lockfiles (<code className="font-mono text-zinc-200 bg-white/6 px-1 rounded">package-lock.json</code>, <code className="font-mono text-zinc-200 bg-white/6 px-1 rounded">poetry.lock</code>, <code className="font-mono text-zinc-200 bg-white/6 px-1 rounded">Cargo.lock</code>) are checked into version control.</li>
-                <li>Use PackPort's telemetry agent to automatically monitor outdated packages across team machines.</li>
+                <li>Ensure lockfiles (<code className="font-mono text-[#000000]">package-lock.json</code>, <code className="font-mono text-[#000000]">poetry.lock</code>, <code className="font-mono text-[#000000]">Cargo.lock</code>) are checked into version control.</li>
+                <li>Use PackPort&apos;s telemetry agent to automatically monitor outdated packages across team machines.</li>
               </ul>
             </div>
           </section>
         </main>
 
-        {/* Right Sidebar: "In this article" (Sticky) */}
-        <aside className="w-64 shrink-0 p-6 hidden lg:block sticky top-28 h-[calc(100vh-112px)] overflow-y-auto">
-          {/* Action button */}
+        {/* Right Sidebar: In this article */}
+        <aside className="w-60 shrink-0 p-6 hidden lg:block sticky top-28 h-[calc(100vh-7rem)] overflow-y-auto">
           <div className="mb-6">
             <button
               onClick={() => handleCopy(fullMarkdownDoc, "copy-md")}
-              className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/4 hover:bg-white/8 border border-white/8 text-xs font-medium text-zinc-300 hover:text-white transition-all cursor-pointer shadow-xs"
+              className="w-full flex items-center justify-between px-4 py-2 rounded-full bg-[#ffffff] border border-[#d4d4d4] text-xs font-medium text-[#000000] cursor-pointer"
             >
-              <div className="flex items-center gap-2">
-                <Copy size={13} />
+              <span className="flex items-center gap-2">
+                <Copy size={13} className="text-[#737373]" />
                 <span>Copy as Markdown</span>
-              </div>
-              {copiedId === "copy-md" && (
-                <Check size={13} className="text-emerald-400" />
-              )}
+              </span>
+              {copiedId === "copy-md" && <Check size={13} />}
             </button>
           </div>
 
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
+          <h3 className="text-xs font-medium text-[#737373] uppercase tracking-wider mb-3">
             In this article
           </h3>
 
@@ -804,10 +693,10 @@ npm update
               <li key={item.id}>
                 <a
                   href={`#${item.id}`}
-                  className={`block transition-colors py-0.5 ${
+                  className={`block py-0.5 transition-colors ${
                     activeSection === item.id
-                      ? "text-blue-400 font-semibold"
-                      : "text-zinc-400 hover:text-zinc-200"
+                      ? "text-[#000000] font-medium underline underline-offset-4"
+                      : "text-[#737373]"
                   }`}
                 >
                   {item.label}
@@ -815,20 +704,20 @@ npm update
               </li>
             ))}
             {filteredTocItems.length === 0 && (
-              <li className="text-[11px] text-zinc-500 py-2">
+              <li className="text-xs text-[#a3a3a3] py-2">
                 No matching sections found.
               </li>
             )}
           </ul>
 
-          <div className="mt-8 pt-6 border-t border-white/8 space-y-2 text-xs text-zinc-400">
+          <div className="mt-8 pt-6 border-t border-[#e5e5e5] text-xs text-[#737373]">
             <a
               href="https://github.com/ShauryaG05/PackPort"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between hover:text-white transition-colors py-1"
+              className="flex items-center justify-between underline py-1"
             >
-              <span>View PackPort on GitHub</span>
+              <span>View on GitHub</span>
               <ExternalLink size={12} />
             </a>
           </div>
