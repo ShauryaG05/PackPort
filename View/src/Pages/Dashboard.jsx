@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import { io } from "socket.io-client";
+import { createDashboardSocket } from "@/lib/socket";
 import { getAuthHeaders } from "../lib/auth";
 import { Search, Bell, ArrowUpRight, Sparkles, Code2, RefreshCw, Terminal, CheckCircle2, Zap, X, ChevronRight, Menu } from "lucide-react";
 import ActiveUpdateSection from "../components/ActiveUpdateSection";
@@ -201,7 +201,7 @@ export default function Dashboard() {
 
     init();
 
-    const socket = io(backendUrl);
+    const socket = createDashboardSocket();
 
     socket.on("agent_status", (payload) => {
       if (typeof payload?.online === "boolean") {
@@ -223,23 +223,6 @@ export default function Dashboard() {
     };
   }, [backendUrl, fetchTelemetry, user?.agentCode]);
 
-  // Register dashboard on room when agentCode becomes available
-  useEffect(() => {
-    if (!user?.agentCode) return;
-    const socket = io(backendUrl);
-    socket.emit("register_dashboard", { agentCode: user.agentCode });
-
-    socket.on("agent_status", (payload) => {
-      if (typeof payload?.online === "boolean") {
-        setAgentOnline(payload.online);
-      }
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, [backendUrl, user?.agentCode]);
-
   // Request individual runtime environment version check
   async function triggerScanRuntime(lang) {
     if (lang === "ollama") {
@@ -257,11 +240,12 @@ export default function Dashboard() {
 
     try {
       const endpoint = lang === "python" ? "/agent/python_scan" : "/agent/node_scan";
-      await fetch(`${backendUrl}${endpoint}`, {
+      const response = await fetch(`${backendUrl}${endpoint}`, {
         method: "GET",
         credentials: "include",
         headers: getAuthHeaders(),
       });
+      if (!response.ok) throw new Error((await response.json()).message);
 
       for (let i = 1; i <= 3; i++) {
         await new Promise((r) => setTimeout(r, 1000));
@@ -270,7 +254,7 @@ export default function Dashboard() {
       setLastCheckMessage(`Successfully refreshed ${lang === "python" ? "Python" : "Node.js"} version telemetry!`);
     } catch (err) {
       console.error(`Version check error for ${lang}:`, err);
-      setLastCheckMessage(`Failed to reach agent for ${lang}`);
+      setLastCheckMessage(err.message || `Failed to reach agent for ${lang}`);
     } finally {
       setScanningLangs((prev) => ({ ...prev, [lang]: false }));
       setTimeout(() => setLastCheckMessage(""), 4500);
@@ -283,10 +267,12 @@ export default function Dashboard() {
     setScanningLangs({ all: true, python: true, node: true, ollama: true });
     setLastCheckMessage("Requesting full version audit across all ecosystems...");
     try {
-      await Promise.all([
+      const responses = await Promise.all([
         fetch(`${backendUrl}/agent/python_scan`, { method: "GET", credentials: "include", headers: getAuthHeaders() }),
         fetch(`${backendUrl}/agent/node_scan`, { method: "GET", credentials: "include", headers: getAuthHeaders() }),
       ]);
+      const failed = responses.find((response) => !response.ok);
+      if (failed) throw new Error((await failed.json()).message);
 
       for (let i = 1; i <= 3; i++) {
         await new Promise((r) => setTimeout(r, 1000));
@@ -295,7 +281,7 @@ export default function Dashboard() {
       setLastCheckMessage("All environments verified and refreshed!");
     } catch (e) {
       console.error("Scan all error:", e);
-      setLastCheckMessage("Scan failed or agent unreachable");
+      setLastCheckMessage(e.message || "Scan failed or agent unreachable");
     } finally {
       setScanning(false);
       setScanningLangs({ all: false, python: false, node: false, ollama: false });
