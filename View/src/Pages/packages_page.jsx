@@ -484,142 +484,137 @@ export default function PackagePage() {
   const healthPercent = totalCount > 0 ? Math.round((healthyCount / totalCount) * 100) : 100;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in duration-300">
+    <div className="space-y-8 max-w-[960px] mx-auto pb-12 font-sans">
       {/* Top Breadcrumb & Language Switcher Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e5e5e5] pb-5">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-surface border border-outline shadow-inner">
+          <div className="p-2.5 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-[#000000]">
             {config.logo}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-on-surface tracking-tight">
-                {config.shortName} Package Telemetry
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-display text-2xl font-medium text-[#000000]">
+                {config.shortName} Packages
               </h1>
-              <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-medium border ${config.badgeColor}`}>
+              <span className="text-xs px-2.5 py-0.5 rounded-full font-mono bg-[#fafafa] border border-[#e5e5e5] text-[#525252]">
                 {config.packageManager}
               </span>
             </div>
-            <p className="text-xs text-on-surface-variant mt-0.5">
+            <p className="text-sm text-[#737373] mt-0.5">
               Live inspection of active runtimes, installed dependencies, and upstream releases.
             </p>
           </div>
         </div>
 
         {/* Language Tabs / Switcher */}
-        <div className="flex items-center p-1 bg-surface rounded-xl border border-outline self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 self-start sm:self-auto">
           <button
             onClick={() => navigate("/package/python")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${activeLangKey === "python"
-              ? "bg-blue-600/20 text-blue-400 border border-blue-500/40 shadow-xs"
-              : "text-on-surface-variant hover:text-on-surface"
-              }`}
+            className={`h-8 px-4 rounded-full text-xs font-medium cursor-pointer transition-colors border ${
+              activeLangKey === "python"
+                ? "bg-[#000000] text-[#ffffff] border-[#000000]"
+                : "bg-[#ffffff] text-[#525252] border-[#e5e5e5]"
+            }`}
           >
-            <span className="w-2 h-2 rounded-full bg-blue-500"></span>
             Python
           </button>
 
           <button
             onClick={() => navigate("/package/node")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${activeLangKey === "node"
-              ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 shadow-xs"
-              : "text-on-surface-variant hover:text-on-surface"
-              }`}
+            className={`h-8 px-4 rounded-full text-xs font-medium cursor-pointer transition-colors border ${
+              activeLangKey === "node"
+                ? "bg-[#000000] text-[#ffffff] border-[#000000]"
+                : "bg-[#ffffff] text-[#525252] border-[#e5e5e5]"
+            }`}
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             Node.js
+          </button>
+
+          <button
+            onClick={() => navigate("/package/ollama")}
+            className={`h-8 px-4 rounded-full text-xs font-medium cursor-pointer transition-colors border ${
+              activeLangKey === "ollama"
+                ? "bg-[#000000] text-[#ffffff] border-[#000000]"
+                : "bg-[#ffffff] text-[#525252] border-[#e5e5e5]"
+            }`}
+          >
+            Ollama
           </button>
         </div>
       </div>
 
       {/* Hero Overview Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Runtime Engine */}
-        <div className="p-4 rounded-xl bg-surface border border-outline flex flex-col justify-between hover:border-outline-variant transition-colors shadow-xs">
+        <div className="p-5 rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-on-surface-variant uppercase tracking-wider">
+            <span className="text-xs font-medium text-[#737373] uppercase tracking-wider">
               Runtime Engine
             </span>
-            <div className="w-7 h-7 rounded-lg bg-surface-variant border border-outline flex items-center justify-center text-secondary">
-              <Cpu className="w-4 h-4" />
-            </div>
+            <Cpu className="w-4 h-4 text-[#000000]" />
           </div>
           <div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold text-on-surface font-mono">
-                {livePackages.runtimeVersion || (livePackages.isLive ? "Detected" : "Not Detected")}
-              </span>
-            </div>
-            <p className="text-xs text-on-surface-variant mt-1">
-              Active {config.shortName} binary on agent runtime
+            <span className="text-xl font-medium text-[#000000] font-mono">
+              {livePackages.runtimeVersion || (livePackages.isLive ? "Detected" : "Not Detected")}
+            </span>
+            <p className="text-xs text-[#737373] mt-1">
+              Active {config.shortName} binary
             </p>
           </div>
         </div>
 
-        {/* Metric 2: Total Detected Packages */}
-        <div className="p-4 rounded-xl bg-surface border border-outline flex flex-col justify-between hover:border-outline-variant transition-colors shadow-xs">
+        <div className="p-5 rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-on-surface-variant uppercase tracking-wider">
+            <span className="text-xs font-medium text-[#737373] uppercase tracking-wider">
               Total Packages
             </span>
-            <div className="w-7 h-7 rounded-lg bg-surface-variant border border-outline flex items-center justify-center text-purple-400">
-              <Layers className="w-4 h-4" />
-            </div>
+            <Layers className="w-4 h-4 text-[#000000]" />
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-on-surface">{totalCount}</span>
-              <span className="text-xs text-on-surface-variant">installed</span>
+              <span className="font-display text-2xl font-medium text-[#000000]">{totalCount}</span>
+              <span className="text-xs text-[#737373]">installed</span>
             </div>
-            <p className="text-xs text-on-surface-variant mt-1">
-              Indexed in {config.packageManager} ecosystem
+            <p className="text-xs text-[#737373] mt-1">
+              {config.packageManager}
             </p>
           </div>
         </div>
 
-        {/* Metric 3: Outdated Packages */}
-        <div className="p-4 rounded-xl bg-surface border border-outline flex flex-col justify-between hover:border-amber-500/30 transition-colors shadow-xs">
+        <div className="p-5 rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-amber-400 uppercase tracking-wider">
+            <span className="text-xs font-medium text-[#737373] uppercase tracking-wider">
               Updates Available
             </span>
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <AlertTriangle className="w-4 h-4" />
-            </div>
+            <AlertTriangle className="w-4 h-4 text-[#000000]" />
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-amber-400">{outdatedCount}</span>
-              <span className="text-xs text-amber-300/80">outdated</span>
+              <span className="font-display text-2xl font-medium text-[#000000]">{outdatedCount}</span>
+              <span className="text-xs text-[#737373]">outdated</span>
             </div>
-            <p className="text-xs text-on-surface-variant mt-1">
-              {outdatedCount > 0
-                ? "Newer releases detected on registry"
-                : "All packages on latest release"}
+            <p className="text-xs text-[#737373] mt-1">
+              {outdatedCount > 0 ? "Newer releases available" : "All up to date"}
             </p>
           </div>
         </div>
 
-        {/* Metric 4: Health Rate */}
-        <div className="p-4 rounded-xl bg-surface border border-outline flex flex-col justify-between hover:border-emerald-500/30 transition-colors shadow-xs">
+        <div className="p-5 rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-emerald-400 uppercase tracking-wider">
+            <span className="text-xs font-medium text-[#737373] uppercase tracking-wider">
               Ecosystem Health
             </span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
+            <CheckCircle2 className="w-4 h-4 text-[#000000]" />
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-emerald-400">{healthPercent}%</span>
-              <span className="text-xs text-emerald-300/80">up to date</span>
+              <span className="font-display text-2xl font-medium text-[#000000]">{healthPercent}%</span>
+              <span className="text-xs text-[#737373]">up to date</span>
             </div>
-            <div className="w-full bg-surface-variant rounded-full h-1.5 mt-2 overflow-hidden">
+            <div className="w-full bg-[#fafafa] border border-[#e5e5e5] rounded-full h-1.5 mt-2.5 overflow-hidden">
               <div
-                className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+                className="bg-[#000000] h-full rounded-full transition-all duration-500"
                 style={{ width: `${healthPercent}%` }}
-              ></div>
+              />
             </div>
           </div>
         </div>
@@ -633,50 +628,50 @@ export default function PackagePage() {
       />
 
       {/* Action Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-surface p-3.5 rounded-xl border border-outline shadow-sm">
-        {/* Search and Filters */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-          {/* Search Box */}
+          {/* Search Pill */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Search ${config.shortName} packages by name or version...`}
-              className="w-full pl-9 pr-3.5 py-2 bg-background border border-outline rounded-lg text-xs text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-secondary transition-colors"
+              placeholder={`Search ${config.shortName} packages...`}
+              className="w-full h-9 pl-10 pr-4 bg-[#fafafa] focus:bg-[#ffffff] border border-[#e5e5e5] rounded-full text-sm text-[#000000] placeholder:text-[#a3a3a3] focus:outline-none focus:ring-2 focus:ring-[rgba(59,130,246,0.5)] transition-colors"
             />
           </div>
 
           {/* Filter Status Pills */}
-          <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-outline">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <button
               onClick={() => setStatusFilter("all")}
-              className={`px-3 py-1 text-xs rounded-md font-medium transition-all ${statusFilter === "all"
-                ? "bg-surface-variant text-on-surface shadow-xs"
-                : "text-on-surface-variant hover:text-on-surface"
-                }`}
+              className={`h-8 px-3.5 rounded-full text-xs font-medium cursor-pointer transition-colors border ${
+                statusFilter === "all"
+                  ? "bg-[#000000] text-[#ffffff] border-[#000000]"
+                  : "bg-[#ffffff] text-[#525252] border-[#e5e5e5]"
+              }`}
             >
               All ({totalCount})
             </button>
             <button
               onClick={() => setStatusFilter("outdated")}
-              className={`px-3 py-1 text-xs rounded-md font-medium transition-all flex items-center gap-1.5 ${statusFilter === "outdated"
-                ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                : "text-on-surface-variant hover:text-on-surface"
-                }`}
+              className={`h-8 px-3.5 rounded-full text-xs font-medium cursor-pointer transition-colors border ${
+                statusFilter === "outdated"
+                  ? "bg-[#000000] text-[#ffffff] border-[#000000]"
+                  : "bg-[#ffffff] text-[#525252] border-[#e5e5e5]"
+              }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               Outdated ({outdatedCount})
             </button>
             <button
               onClick={() => setStatusFilter("healthy")}
-              className={`px-3 py-1 text-xs rounded-md font-medium transition-all flex items-center gap-1.5 ${statusFilter === "healthy"
-                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                : "text-on-surface-variant hover:text-on-surface"
-                }`}
+              className={`h-8 px-3.5 rounded-full text-xs font-medium cursor-pointer transition-colors border ${
+                statusFilter === "healthy"
+                  ? "bg-[#000000] text-[#ffffff] border-[#000000]"
+                  : "bg-[#ffffff] text-[#525252] border-[#e5e5e5]"
+              }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               Up-to-Date ({healthyCount})
             </button>
           </div>
@@ -684,27 +679,25 @@ export default function PackagePage() {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2 self-end md:self-auto">
-          {/* Scan Button */}
           <button
             onClick={triggerScan}
             disabled={scanning}
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-primary/90 transition-all flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
+            className="h-9 px-5 rounded-full text-xs font-medium text-[#ffffff] bg-[#000000] active:bg-[#090909] transition-colors flex items-center gap-2 cursor-pointer disabled:bg-[#fafafa] disabled:text-[#a3a3a3]"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${scanning ? "animate-spin" : ""}`} />
             <span>{scanning ? "Scanning..." : `Scan ${config.shortName}`}</span>
           </button>
 
-          {/* Upgrade All Command Copy */}
           {outdatedCount > 0 && (
             <button
               onClick={() => handleCopy(config.installAllCmd, "bulk-update")}
               title="Copy bulk upgrade command"
-              className="px-3 py-2 rounded-lg text-xs font-medium text-on-surface bg-surface-variant hover:bg-outline border border-outline transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-4 rounded-full text-xs font-medium text-[#000000] bg-[#ffffff] border border-[#d4d4d4] active:bg-[#fafafa] transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {copiedItem === "bulk-update" ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-on-surface-variant" />
+                <Copy className="w-3.5 h-3.5 text-[#737373]" />
               )}
               <span className="hidden sm:inline">Bulk Command</span>
             </button>
@@ -712,64 +705,51 @@ export default function PackagePage() {
         </div>
       </div>
 
-      {/* Scan Status Toast / Banner */}
+      {/* Scan Status Banner */}
       {scanMessage && (
-        <div className="p-3 bg-secondary/10 border border-secondary/30 rounded-xl text-xs text-secondary flex items-center gap-2 animate-pulse">
-          <RefreshCw className="w-4 h-4 animate-spin" />
+        <div className="px-4 py-3 bg-[#fafafa] border border-[#e5e5e5] rounded-[12px] text-xs text-[#000000] flex items-center gap-2">
+          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
           <span>{scanMessage}</span>
         </div>
       )}
 
       {/* Main Packages Table Card */}
-      <div className="bg-surface rounded-xl border border-outline overflow-hidden shadow-lg">
-        {/* Table Header / Subheader */}
-        <div className="px-5 py-3.5 border-b border-outline bg-surface-variant/30 flex items-center justify-between">
+      <div className="bg-[#ffffff] rounded-[12px] border border-[#e5e5e5] overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#e5e5e5] bg-[#fafafa] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Box className="w-4 h-4 text-on-surface-variant" />
-            <h2 className="text-sm font-semibold text-on-surface">
+            <Box className="w-4 h-4 text-[#737373]" />
+            <h2 className="text-sm font-medium text-[#000000]">
               {config.shortName} Installed Packages ({filteredPackages.length})
             </h2>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-on-surface-variant">
-            <button
-              onClick={() => setSortField(sortField === "name" ? "status" : "name")}
-              className="flex items-center gap-1 hover:text-on-surface cursor-pointer"
-            >
-              <ArrowUpDown className="w-3 h-3" />
-              <span>Sort: {sortField === "name" ? "Name" : "Status"}</span>
-            </button>
-          </div>
+          <button
+            onClick={() => setSortField(sortField === "name" ? "status" : "name")}
+            className="flex items-center gap-1 text-xs text-[#525252] cursor-pointer"
+          >
+            <ArrowUpDown className="w-3.5 h-3.5" />
+            <span>Sort: {sortField === "name" ? "Name" : "Status"}</span>
+          </button>
         </div>
 
-        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-outline bg-background/50 text-on-surface-variant uppercase tracking-wider font-semibold">
-                <th className="py-3 px-5">Package Name</th>
-                <th className="py-3 px-4">Current Version</th>
-                <th className="py-3 px-4">Latest Version</th>
+              <tr className="border-b border-[#e5e5e5] text-[#737373] uppercase tracking-wider font-medium">
+                <th className="py-3 px-5">Package</th>
+                <th className="py-3 px-4">Current</th>
+                <th className="py-3 px-4">Latest</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-5 text-right">Quick Upgrade</th>
+                <th className="py-3 px-5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline">
+            <tbody className="divide-y divide-[#e5e5e5]">
               {filteredPackages.length > 0 ? (
                 filteredPackages.map((pkg) => (
-                  <tr
-                    key={pkg.name}
-                    className="hover:bg-surface-variant/40 transition-colors group"
-                  >
-                    {/* Package Name */}
+                  <tr key={pkg.name} className="group">
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-[10px] font-bold shrink-0 ${pkg.isOutdated
-                            ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                            : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                            }`}
-                        >
+                        <div className="w-7 h-7 rounded-full bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-center font-mono text-[10px] font-medium text-[#000000] shrink-0">
                           {pkg.name.slice(0, 2).toUpperCase()}
                         </div>
                         <div className="min-w-0">
@@ -777,100 +757,89 @@ export default function PackagePage() {
                             href={config.registryUrl(pkg.name)}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-medium text-on-surface hover:text-secondary flex items-center gap-1.5 transition-colors"
+                            className="font-medium text-[#000000] underline flex items-center gap-1"
                           >
                             <span className="truncate">{pkg.name}</span>
-                            <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <ExternalLink className="w-3 h-3 text-[#a3a3a3]" />
                           </a>
-                          <span className="text-[10px] text-on-surface-variant font-mono">
+                          <span className="text-[11px] text-[#737373] font-mono">
                             {config.packageManager.split(" ")[0]}
                           </span>
                         </div>
                       </div>
                     </td>
 
-                    {/* Current Version */}
-                    <td className="py-3.5 px-4 font-mono text-on-surface font-medium">
+                    <td className="py-3.5 px-4 font-mono text-[#000000]">
                       {pkg.currentVersion}
                     </td>
 
-                    {/* Latest Version */}
                     <td className="py-3.5 px-4 font-mono">
                       {pkg.isOutdated ? (
-                        <span className="text-amber-400 font-semibold flex items-center gap-1">
-                          <span>{pkg.latestVersion}</span>
-                          <span className="text-[10px] text-amber-500/70 font-sans">
-                            (upgrade)
-                          </span>
-                        </span>
-                      ) : (
-                        <span className="text-on-surface-variant">
+                        <span className="text-[#000000] font-medium">
                           {pkg.latestVersion}
                         </span>
+                      ) : (
+                        <span className="text-[#737373]">{pkg.latestVersion}</span>
                       )}
                     </td>
 
-                    {/* Status Badge */}
                     <td className="py-3.5 px-4">
                       {pkg.isOutdated ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#fafafa] text-[#000000] border border-[#d4d4d4]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#000000]" />
                           Outdated
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                          <Check className="w-3 h-3 text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#fafafa] text-[#525252] border border-[#e5e5e5]">
+                          <Check className="w-3 h-3 text-[#27c93f]" />
                           Healthy
                         </span>
                       )}
                     </td>
 
-                    {/* Action / Upgrade Command */}
                     <td className="py-3.5 px-5 text-right">
                       {pkg.isOutdated ? (
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleUpgradePackage(pkg)}
                             disabled={activeUpdates.some((u) => u.packageName === pkg.name && u.status !== "completed" && u.status !== "failed")}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold bg-primary hover:bg-primary/90 text-white shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[11px] font-medium bg-[#000000] active:bg-[#090909] text-[#ffffff] cursor-pointer disabled:bg-[#fafafa] disabled:text-[#a3a3a3]"
                             title={`Upgrade ${pkg.name} to ${pkg.latestVersion}`}
                           >
                             {activeUpdates.some((u) => u.packageName === pkg.name && u.status !== "completed" && u.status !== "failed") ? (
                               <>
-                                <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
+                                <RefreshCw className="w-3 h-3 animate-spin" />
                                 <span>Updating...</span>
                               </>
                             ) : (
                               <>
-                                <Sparkles className="w-3.5 h-3.5 text-blue-200" />
-                                <span>Update Now</span>
+                                <Sparkles className="w-3 h-3" />
+                                <span>Update</span>
                               </>
                             )}
                           </button>
 
                           <button
-                            onClick={() =>
-                              handleCopy(config.upgradeCommand(pkg.name), pkg.name)
-                            }
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-surface-variant hover:bg-outline text-on-surface hover:text-white border border-outline transition-colors cursor-pointer"
+                            onClick={() => handleCopy(config.upgradeCommand(pkg.name), pkg.name)}
+                            className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-medium bg-[#ffffff] border border-[#d4d4d4] text-[#000000] cursor-pointer"
                             title={`Copy: ${config.upgradeCommand(pkg.name)}`}
                           >
                             {copiedItem === pkg.name ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                <span className="text-emerald-400">Copied</span>
+                                <Check className="w-3 h-3" />
+                                <span>Copied</span>
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3.5 h-3.5 text-on-surface-variant" />
-                                <span>Copy CLI</span>
+                                <Copy className="w-3 h-3 text-[#737373]" />
+                                <span>CLI</span>
                               </>
                             )}
                           </button>
                         </div>
                       ) : (
-                        <span className="text-on-surface-variant text-[11px] inline-flex items-center justify-end gap-1">
-                          <Check className="w-3 h-3 text-emerald-500" /> Up to date
+                        <span className="text-[#737373] text-[11px] inline-flex items-center justify-end gap-1">
+                          <Check className="w-3 h-3" /> Up to date
                         </span>
                       )}
                     </td>
@@ -878,16 +847,16 @@ export default function PackagePage() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-on-surface-variant">
+                  <td colSpan={5} className="py-12 text-center text-[#737373]">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Clock className="w-8 h-8 text-outline" />
-                      <p className="text-sm font-medium text-on-surface">
+                      <Clock className="w-7 h-7 text-[#a3a3a3]" />
+                      <p className="text-sm font-medium text-[#000000]">
                         {livePackages.isLive ? "No packages match your search" : "No telemetry recorded yet"}
                       </p>
-                      <p className="text-xs text-on-surface-variant">
+                      <p className="text-xs text-[#737373]">
                         {livePackages.isLive
                           ? "Try adjusting your query or resetting your status filter."
-                          : "Run your local agent or click the Scan button above to discover packages."}
+                          : "Run your local agent or click Scan above to discover packages."}
                       </p>
                     </div>
                   </td>
@@ -897,10 +866,9 @@ export default function PackagePage() {
           </table>
         </div>
 
-        {/* Table Footer */}
-        <div className="px-5 py-3 border-t border-outline bg-surface-variant/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-on-surface-variant">
+        <div className="px-5 py-3 border-t border-[#e5e5e5] bg-[#fafafa] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#737373]">
           <div className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${livePackages.isLive ? "bg-emerald-500" : "bg-gray-500"}`}></span>
+            <span className={`w-2 h-2 rounded-full ${livePackages.isLive ? "bg-[#27c93f]" : "bg-[#a3a3a3]"}`} />
             <span>
               {livePackages.isLive
                 ? `Telemetry synced via PackPort Agent (${livePackages.agentCode || "Active"})`
@@ -908,11 +876,9 @@ export default function PackagePage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span>
-              {filteredPackages.length} of {totalCount} total packages displayed
-            </span>
-          </div>
+          <span>
+            {filteredPackages.length} of {totalCount} packages displayed
+          </span>
         </div>
       </div>
     </div>
