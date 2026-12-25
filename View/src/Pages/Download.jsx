@@ -1,14 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-
 import Navbar from "../components/Navbar";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Terminal, Copy, Check, ExternalLink, ArrowRight, Shield, CheckCircle2, Zap } from "lucide-react";
+import { Copy, Check, ExternalLink } from "lucide-react";
 
-// Package manager command definitions
 const PM_INSTALL_COMMANDS = {
   global: {
     npm: "npm install -g packport-cli",
@@ -34,12 +28,12 @@ const CLI_COMMANDS = [
   {
     cmd: "packport",
     desc: "Launch daemon & start real-time port telemetry",
-    category: "Core Engine",
+    category: "Core",
   },
   {
     cmd: "packport link <agent-code>",
     desc: "Pair local workstation with your PackPort dashboard account",
-    category: "Auth & Sync",
+    category: "Sync",
   },
   {
     cmd: "packport status",
@@ -49,12 +43,12 @@ const CLI_COMMANDS = [
   {
     cmd: "packport ports",
     desc: "Audit and list currently active local developer listening ports",
-    category: "Observability",
+    category: "Ports",
   },
   {
     cmd: "packport audit",
     desc: "Scan package managers (pip, npm, ollama) for dependency drift",
-    category: "Security",
+    category: "Audit",
   },
   {
     cmd: "packport stop",
@@ -64,8 +58,8 @@ const CLI_COMMANDS = [
 ];
 
 export default function DownloadPage() {
-  const [installMode, setInstallMode] = useState("global"); // 'global' | 'local' | 'npx'
-  const [selectedPm, setSelectedPm] = useState("npm"); // 'npm' | 'pnpm' | 'yarn' | 'bun'
+  const [installMode, setInstallMode] = useState("global");
+  const [selectedPm, setSelectedPm] = useState("npm");
   const [copiedId, setCopiedId] = useState(null);
 
   const activeCommand = PM_INSTALL_COMMANDS[installMode][selectedPm];
@@ -77,373 +71,212 @@ export default function DownloadPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased selection:bg-[#238636]/30">
-      {/* ── Top Navigation Bar ── */}
+    <div className="min-h-screen bg-[#ffffff] text-[#000000] flex flex-col antialiased">
       <Navbar />
 
-      <main className="flex-1 flex flex-col items-center">
-        {/* ═══════════════════════════════════════════
-            HERO — NPM Installation Command Center
-        ═══════════════════════════════════════════ */}
-        <section className="w-full max-w-5xl px-6 pt-14 md:pt-20 pb-12 text-center flex flex-col items-center">
-          {/* npm Badge & Logo */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold mb-6 shadow-xs animate-in fade-in duration-300">
-            <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-              <path d="M0 0v24h24V0H0zm20.063 20.063H15.94V7.938h-4.001v12.125H3.937V3.938h16.126v16.125z" />
-            </svg>
-            <span>Official npm Registry Distribution</span>
-            <span className="w-1 h-1 rounded-full bg-red-400/50" />
-            <span className="font-mono text-red-300">v1.2.2</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight leading-tight mb-4 max-w-3xl">
-            Install PackPort via <span className="text-[#7bdb80] underline decoration-[#238636]/40 underline-offset-8">npm</span>
+      <main className="flex-1 w-full max-w-[720px] mx-auto px-6 py-12 sm:py-[88px] flex flex-col gap-16 sm:gap-[88px]">
+        {/* Hero & Terminal Install Card */}
+        <section className="flex flex-col items-center text-center">
+          <h1 className="font-display text-[28px] sm:text-[36px] font-medium leading-[1.15] sm:leading-[1.11] text-[#000000] mb-4">
+            Download PackPort CLI
           </h1>
-
-          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
-            Run the PackPort developer telemetry agent everywhere Node.js is installed. Fast, cross-platform installation across macOS, Linux, and Windows with zero native binary compiling.
+          <p className="text-base text-[#737373] max-w-lg mb-8 leading-[1.5]">
+            Run the PackPort telemetry agent across macOS, Linux, and Windows with Node.js 18+.
           </p>
 
-          {/* ── Interactive Command Box ── */}
-          <div className="w-full max-w-2xl text-left bg-card border border-border rounded-2xl shadow-xl overflow-hidden">
-            {/* Window Header */}
-            <div className="flex flex-wrap items-center justify-between px-4 py-3 bg-muted/60 border-b border-border/70 gap-3">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 mr-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                  <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                </div>
-                <span className="text-xs font-mono text-muted-foreground flex items-center gap-1.5">
-                  <Terminal className="w-3.5 h-3.5 text-muted-foreground" />
-                  bash — packport-cli
-                </span>
+          {/* Terminal Card */}
+          <div className="w-full text-left bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-4 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-[#ff5f56]" />
+                <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+                <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
               </div>
 
-              {/* Install Modes: Global vs Local vs NPX */}
-              <div className="flex items-center rounded-lg bg-background/80 p-0.5 border border-border/80 text-xs font-medium">
-                <button
-                  type="button"
-                  onClick={() => setInstallMode("global")}
-                  className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                    installMode === "global"
-                      ? "bg-[#238636] text-white font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Global CLI
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInstallMode("local")}
-                  className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                    installMode === "local"
-                      ? "bg-[#238636] text-white font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Project Dev
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInstallMode("npx")}
-                  className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                    installMode === "npx"
-                      ? "bg-[#238636] text-white font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  npx (No Install)
-                </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: "global", label: "Global" },
+                  { id: "local", label: "Project Dev" },
+                  { id: "npx", label: "npx" },
+                ].map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setInstallMode(mode.id)}
+                    className={`h-8 px-3.5 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                      installMode === mode.id
+                        ? "bg-[#000000] text-[#ffffff]"
+                        : "bg-[#fafafa] text-[#525252]"
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Command Body */}
-            <div className="p-5 sm:p-6 space-y-4">
-              {/* Package Manager Tabs */}
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span>Package Manager:</span>
-                </div>
-                <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-lg border border-border/50">
-                  {["npm", "pnpm", "yarn", "bun"].map((pm) => (
-                    <button
-                      key={pm}
-                      type="button"
-                      onClick={() => setSelectedPm(pm)}
-                      className={`px-2.5 py-1 text-xs font-mono rounded transition-all cursor-pointer ${
-                        selectedPm === pm
-                          ? "bg-card text-[#7bdb80] font-semibold border border-border/60 shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {pm}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Primary Code Pill */}
-              <div className="relative group rounded-xl bg-background border border-border/80 p-4 sm:p-5 transition-all hover:border-[#238636]/50 shadow-inner flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 font-mono text-sm sm:text-base">
-                  <span className="text-[#7bdb80] font-bold select-none text-base sm:text-lg">$</span>
-                  <span className="text-foreground font-semibold tracking-wide select-all truncate">
-                    {activeCommand}
-                  </span>
-                </div>
-
-                <Button
+            {/* Package Manager Pills */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {["npm", "pnpm", "yarn", "bun"].map((pm) => (
+                <button
+                  key={pm}
                   type="button"
-                  onClick={() => handleCopy(activeCommand, "hero-cmd")}
-                  className="self-end sm:self-auto h-10 px-4 text-xs font-semibold rounded-lg bg-[#238636] hover:bg-[#2ea043] text-white shadow-sm transition-all cursor-pointer flex items-center gap-2 shrink-0"
+                  onClick={() => setSelectedPm(pm)}
+                  className={`h-7 px-3 rounded-full text-xs font-mono cursor-pointer transition-colors border ${
+                    selectedPm === pm
+                      ? "bg-[#000000] text-[#ffffff] border-[#000000]"
+                      : "bg-[#ffffff] text-[#525252] border-[#e5e5e5]"
+                  }`}
                 >
-                  {copiedId === "hero-cmd" ? (
-                    <>
-                      <Check className="w-4 h-4 text-white" />
-                      <span>Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 text-white" />
-                      <span>Copy Command</span>
-                    </>
-                  )}
-                </Button>
-              </div>
-
-              {/* Explanation Note */}
-              <div className="flex items-center justify-between text-xs text-muted-foreground px-1 pt-1">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#7bdb80]" />
-                  {installMode === "global"
-                    ? "Installs 'packport' executable globally in your PATH"
-                    : installMode === "local"
-                    ? "Adds packport-cli as a devDependency in package.json"
-                    : "Runs latest version directly via Node.js execution tool"}
-                </span>
-                <span className="font-mono text-[11px] text-[#7bdb80]">Node.js 18+</span>
-              </div>
+                  {pm}
+                </button>
+              ))}
             </div>
-          </div>
 
-          {/* Quick Specs / Trust Row */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#7bdb80]" />
-              macOS, Linux & Windows
-            </span>
-            <span className="w-1 h-1 rounded-full bg-border" />
-            <span className="inline-flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-[#7bdb80]" />
-              Signed npm Registry Package
-            </span>
-            <span className="w-1 h-1 rounded-full bg-border" />
-            <a
-              href="https://www.npmjs.com/package/packport-cli"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-primary-fixed hover:underline font-medium"
-            >
-              <span>View on npmjs.org</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            {/* Install Snippet Pill */}
+            <div className="bg-[#fafafa] rounded-full min-h-12 px-5 py-3 flex items-center justify-between gap-3">
+              <code className="font-mono text-sm sm:text-base text-[#000000] break-all">
+                {activeCommand}
+              </code>
+              <button
+                type="button"
+                onClick={() => handleCopy(activeCommand, "hero-cmd")}
+                className="p-1.5 rounded-full text-[#737373] active:text-[#000000] shrink-0 cursor-pointer transition-colors"
+                title="Copy command"
+                aria-label="Copy command"
+              >
+                {copiedId === "hero-cmd" ? (
+                  <Check className="w-4 h-4 text-[#000000]" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#737373]">
+              <span>
+                {installMode === "global"
+                  ? "Installs 'packport' executable globally in your PATH."
+                  : installMode === "local"
+                  ? "Adds packport-cli as a devDependency in package.json."
+                  : "Runs latest version directly without installing."}
+              </span>
+              <a
+                href="https://www.npmjs.com/package/packport-cli"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[#000000] underline font-medium"
+              >
+                <span>npmjs.org</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
         </section>
 
-        {/* ── Divider ── */}
-        <div className="w-full max-w-5xl px-6">
-          <Separator className="bg-border" />
-        </div>
-
-        {/* ═══════════════════════════════════════════
-            3-STEP QUICKSTART WORKFLOW
-        ═══════════════════════════════════════════ */}
-        <section className="w-full max-w-5xl px-6 py-14 md:py-20">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#238636]/10 border border-[#238636]/25 text-[#7bdb80] text-xs font-semibold mb-3">
-              <Zap className="w-3.5 h-3.5" />
-              <span>Zero-Config Setup</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-              Get Up and Running in 3 Steps
+        {/* 3-Step Quickstart */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-[#000000]">
+              Quickstart
             </h2>
-            <p className="text-sm text-muted-foreground mt-2">
-              Connect your workstation to the PackPort dashboard to begin real-time dependency audits and port monitoring.
+            <p className="text-base text-[#737373] mt-1">
+              Connect your workstation to the PackPort dashboard in three steps.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Step 1 */}
-            <Card className="border-border bg-card shadow-sm hover:border-muted-foreground/40 transition-all flex flex-col justify-between">
-              <CardContent className="p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="w-9 h-9 rounded-xl bg-[#238636]/15 text-[#7bdb80] border border-[#238636]/30 flex items-center justify-center font-bold text-sm">
-                    1
-                  </div>
-                  <Badge variant="outline" className="text-[11px] font-mono text-muted-foreground">
-                    Step 1
-                  </Badge>
-                </div>
-
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                step: "1",
+                title: "Install CLI",
+                desc: "Install the CLI globally via npm.",
+                cmd: "npm i -g packport-cli",
+                id: "step-1",
+              },
+              {
+                step: "2",
+                title: "Pair Machine",
+                desc: "Link using your Agent ID from the dashboard.",
+                cmd: "packport link <agent-id>",
+                id: "step-2",
+              },
+              {
+                step: "3",
+                title: "Start Sync",
+                desc: "Begin streaming ports and package versions.",
+                cmd: "packport",
+                id: "step-3",
+              },
+            ].map((item) => (
+              <div
+                key={item.id}
+                className="p-6 rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] flex flex-col justify-between gap-4"
+              >
                 <div>
-                  <h3 className="text-base font-bold text-foreground">Install the CLI</h3>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                    Install the PackPort CLI package globally using your preferred package manager:
-                  </p>
+                  <span className="text-xs font-mono text-[#a3a3a3]">Step {item.step}</span>
+                  <h3 className="font-display text-lg font-medium text-[#000000] mt-1">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-[#737373] mt-1">{item.desc}</p>
                 </div>
-
-                <div className="p-3 rounded-xl bg-background border border-border/80 font-mono text-xs flex items-center justify-between gap-2">
-                  <span className="text-foreground truncate font-medium">npm i -g packport-cli</span>
+                <div className="px-3.5 py-2 rounded-full bg-[#fafafa] font-mono text-xs text-[#000000] flex items-center justify-between gap-2">
+                  <span className="truncate">{item.cmd}</span>
                   <button
                     type="button"
-                    onClick={() => handleCopy("npm i -g packport-cli", "step-1")}
-                    className="text-muted-foreground hover:text-foreground p-1 cursor-pointer shrink-0 transition-colors"
+                    onClick={() => handleCopy(item.cmd, item.id)}
+                    className="text-[#737373] active:text-[#000000] shrink-0 cursor-pointer"
                     title="Copy command"
                   >
-                    {copiedId === "step-1" ? (
-                      <Check className="w-3.5 h-3.5 text-[#7bdb80]" />
+                    {copiedId === item.id ? (
+                      <Check className="w-3.5 h-3.5 text-[#000000]" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
                   </button>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Step 2 */}
-            <Card className="border-border bg-card shadow-sm hover:border-muted-foreground/40 transition-all flex flex-col justify-between">
-              <CardContent className="p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold text-sm">
-                    2
-                  </div>
-                  <Badge variant="outline" className="text-[11px] font-mono text-muted-foreground">
-                    Step 2
-                  </Badge>
-                </div>
-
-                <div>
-                  <h3 className="text-base font-bold text-foreground">Pair Your Workstation</h3>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                    Link your local terminal daemon using your private Agent ID found in your dashboard:
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-background border border-border/80 font-mono text-xs flex items-center justify-between gap-2">
-                  <span className="text-foreground truncate font-medium">packport link &lt;agent-id&gt;</span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy("packport link <agent-id>", "step-2")}
-                    className="text-muted-foreground hover:text-foreground p-1 cursor-pointer shrink-0 transition-colors"
-                    title="Copy command"
-                  >
-                    {copiedId === "step-2" ? (
-                      <Check className="w-3.5 h-3.5 text-[#7bdb80]" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Step 3 */}
-            <Card className="border-border bg-card shadow-sm hover:border-muted-foreground/40 transition-all flex flex-col justify-between">
-              <CardContent className="p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold text-sm">
-                    3
-                  </div>
-                  <Badge variant="outline" className="text-[11px] font-mono text-muted-foreground">
-                    Step 3
-                  </Badge>
-                </div>
-
-                <div>
-                  <h3 className="text-base font-bold text-foreground">Start Background Sync</h3>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                    Fire up telemetry monitoring to stream active dev ports and package versions live:
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-background border border-border/80 font-mono text-xs flex items-center justify-between gap-2">
-                  <span className="text-foreground truncate font-medium">packport start</span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy("packport", "step-3")}
-                    className="text-muted-foreground hover:text-foreground p-1 cursor-pointer shrink-0 transition-colors"
-                    title="Copy command"
-                  >
-                    {copiedId === "step-3" ? (
-                      <Check className="w-3.5 h-3.5 text-[#7bdb80]" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* ── Divider ── */}
-        <div className="w-full max-w-5xl px-6">
-          <Separator className="bg-border" />
-        </div>
-
-        {/* ═══════════════════════════════════════════
-            CLI COMMANDS CHEATSHEET
-        ═══════════════════════════════════════════ */}
-        <section className="w-full max-w-5xl px-6 py-14 md:py-20">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold mb-3">
-                <Terminal className="w-3.5 h-3.5" />
-                <span>Command Reference</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                Essential CLI Commands
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1 max-w-xl">
-                Control your telemetry daemon, run on-demand port checks, and audit local runtimes right from your terminal.
-              </p>
-            </div>
-
-            <Link
-              to="/docs/cli"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#7bdb80] hover:underline"
-            >
-              <span>Full CLI Documentation</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+        {/* Essential CLI Commands */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-2xl font-semibold text-[#000000]">
+              CLI commands
+            </h2>
+            <Link to="/docs/cli" className="text-sm text-[#000000] underline font-medium">
+              Full documentation
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="divide-y divide-[#e5e5e5] border-y border-[#e5e5e5]">
             {CLI_COMMANDS.map((item, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-xl bg-card border border-border hover:border-muted-foreground/40 transition-all flex items-center justify-between gap-4 group"
+                className="py-4 flex items-center justify-between gap-4"
               >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-foreground group-hover:text-[#7bdb80] transition-colors">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2.5">
+                    <code className="font-mono text-sm font-medium text-[#000000]">
                       {item.cmd}
-                    </span>
-                    <Badge variant="secondary" className="text-[10px] font-mono px-1.5 py-0">
+                    </code>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#fafafa] text-[#737373]">
                       {item.category}
-                    </Badge>
+                    </span>
                   </div>
-                  <p className="text-xs text-muted-foreground truncate">{item.desc}</p>
+                  <p className="text-sm text-[#737373] mt-1">{item.desc}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => handleCopy(item.cmd, `cmd-${idx}`)}
-                  className="p-2 rounded-lg bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
+                  className="p-2 rounded-full bg-[#fafafa] text-[#737373] active:text-[#000000] cursor-pointer shrink-0"
                   title="Copy command"
                 >
                   {copiedId === `cmd-${idx}` ? (
-                    <Check className="w-4 h-4 text-[#7bdb80]" />
+                    <Check className="w-4 h-4 text-[#000000]" />
                   ) : (
                     <Copy className="w-4 h-4" />
                   )}
@@ -453,93 +286,41 @@ export default function DownloadPage() {
           </div>
         </section>
 
-        {/* ── Divider ── */}
-        <div className="w-full max-w-5xl px-6">
-          <Separator className="bg-border" />
-        </div>
-
-        {/* ═══════════════════════════════════════════
-            SECURITY & RUNTIME ARCHITECTURE
-        ═══════════════════════════════════════════ */}
-        <section className="w-full max-w-5xl px-6 py-14 pb-20">
-          <Card className="border-border bg-card overflow-hidden">
-            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-xl bg-[#238636]/10 border border-[#238636]/25 flex items-center justify-center text-[#7bdb80] shrink-0 mt-0.5">
-                  <Shield className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="text-base font-bold text-foreground">
-                      Security & Privacy Architecture
-                    </h4>
-                    <Badge className="bg-[#238636]/20 text-[#7bdb80] border-[#238636]/30 text-[10px]">
-                      Zero Code Access
-                    </Badge>
-                  </div>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-xl leading-relaxed">
-                    The PackPort npm agent strictly reads active port listening states and installed version numbers. It never reads source code, environment secrets, or sends repository code upstream.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Button
-                  asChild
-                  className="bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-semibold px-4 h-10 rounded-lg cursor-pointer shadow-sm transition-all"
-                >
-                  <Link to="/dashboard">
-                    <span>Open Dashboard</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="text-xs font-semibold px-4 h-10 rounded-lg border-border hover:bg-muted cursor-pointer transition-all"
-                >
-                  <a
-                    href="https://github.com/ShauryaG05/PackPort"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>GitHub Repo</span>
-                  </a>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Single Inverted Dark CTA */}
+        <section className="rounded-[12px] bg-[#171717] text-[#ffffff] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <h2 className="font-display text-2xl font-semibold text-[#ffffff]">
+              Ready to inspect your machine?
+            </h2>
+            <p className="text-sm text-[rgba(255,255,255,0.7)]">
+              Open the live dashboard to view your paired agent telemetry.
+            </p>
+          </div>
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-[#ffffff] text-sm font-medium text-[#000000] shrink-0"
+          >
+            Open Dashboard
+          </Link>
         </section>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="border-t border-border bg-background py-8">
-        <div className="max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-3">
-            <span className="font-semibold text-foreground">PackPort</span>
-            <span>© {new Date().getFullYear()} PackPort. Open-source developer telemetry.</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <Link to="/docs/cli" className="hover:text-foreground transition-colors underline">
-              CLI Docs
-            </Link>
-            <Link to="/dashboard" className="hover:text-foreground transition-colors underline">
-              Dashboard
-            </Link>
-            <Link to="/about" className="hover:text-foreground transition-colors underline">
-              About Us
-            </Link>
+      <footer className="border-t border-[#e5e5e5] bg-[#ffffff] py-8 px-6">
+        <div className="max-w-[960px] mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-[#737373]">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link to="/docs/cli" className="underline">Docs</Link>
+            <Link to="/dashboard" className="underline">Dashboard</Link>
+            <Link to="/about" className="underline">About</Link>
             <a
               href="https://github.com/ShauryaG05/PackPort"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-foreground transition-colors underline"
+              className="underline"
             >
               GitHub
             </a>
           </div>
+          <span>&copy; {new Date().getFullYear()} PackPort</span>
         </div>
       </footer>
     </div>
