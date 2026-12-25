@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { io } from "socket.io-client";
+import { createDashboardSocket } from "@/lib/socket";
 import { RefreshCw, AlertTriangle, CheckCircle2, ExternalLink, Copy, Check, Search, Layers, Cpu, Box, ArrowUpDown, Clock, Sparkles } from "lucide-react";
 import ActiveUpdateSection from "../components/ActiveUpdateSection.jsx";
 import { getAuthHeaders } from "../lib/auth";
@@ -201,11 +201,7 @@ export default function PackagePage() {
   }, [fetchPackageData]);
 
   useEffect(() => {
-    const socket = io(backendUrl);
-
-    if (livePackages.agentCode) {
-      socket.emit("register_dashboard", { agentCode: livePackages.agentCode });
-    }
+    const socket = createDashboardSocket();
 
     socket.on("scan_complete", (payload) => {
       if (!payload?.agentCode || !livePackages.agentCode || payload.agentCode === livePackages.agentCode) {
