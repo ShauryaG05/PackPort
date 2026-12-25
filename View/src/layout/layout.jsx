@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { io } from "socket.io-client";
+import { createDashboardSocket } from "@/lib/socket";
 import PackPortLogo from "../components/PackPortLogo";
 import Navbar from "../components/Navbar";
 
@@ -9,12 +9,12 @@ import { ArrowDownToLine } from "lucide-react";
 
 import { LayoutDashboard, Terminal, LogOut, X, ChevronRight, RefreshCw } from "lucide-react";
 
-import { getAuthHeaders, clearAuthSession, setAuthSession } from "../lib/auth";
+import { apiRequest } from "@/lib/api";
+import { signOut } from "@/lib/session";
+import { useSession } from "@/hooks/useSession";
 
 import { Button } from "@/components/ui/button";
 
-
-import { BACKEND_URL } from "@/lib/config";
 
 function OllamaIcon({ size = 17, className = "" }) {
     return (
@@ -105,91 +105,40 @@ export default function Layout({ children }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
-    const [user, setUser] = useState(null);
     const [agentOnline, setAgentOnline] = useState(false);
-    const [authChecking, setAuthChecking] = useState(true);
+    // Re-verified in the background on every dashboard navigation.
+    const { status, user, retry } = useSession({ revalidateKey: location.pathname });
 
-    async function handleLogout() {
-        try {
-            const backendUrl = BACKEND_URL;
-            await fetch(`${backendUrl}/auth/logout`, {
-                method: "GET",
-                headers: getAuthHeaders(),
-                credentials: "include"
-            });
-        } catch (error) {
-            console.error("Logout error:", error);
-        } finally {
-            clearAuthSession();
-            setUser(null);
-            setAgentOnline(false);
-            navigate("/auth/login", { replace: true });
-        }
+    function handleLogout() {
+        signOut();
+        navigate("/auth/login", { replace: true });
     }
 
     useEffect(() => {
-        let isMounted = true;
-        async function fetchUser() {
-            try {
-                const backendUrl = BACKEND_URL;
-                const res = await fetch(`${backendUrl}/auth/check`, {
-                    method: "GET",
-                    headers: getAuthHeaders(),
-                    credentials: "include",
-                });
-                const data = await res.json();
-                if (isMounted && data.status && data.user) {
-                    setUser(data.user);
-                    setAuthSession(undefined, data.user);
-                    setAuthChecking(false);
-                } else {
-                    if (isMounted) {
-                        clearAuthSession();
-                        setUser(null);
-                        setAuthChecking(false);
-                        navigate("/auth/login", { replace: true, state: { from: location.pathname } });
-                    }
-                    return;
-                }
-
-                // Initial agent status check
-                const statusRes = await fetch(`${backendUrl}/agent/status`, {
-                    method: "GET",
-                    headers: getAuthHeaders(),
-                    credentials: "include",
-                });
-                if (statusRes.ok) {
-                    const statusData = await statusRes.json();
-                    if (isMounted && typeof statusData.online === "boolean") {
-                        setAgentOnline(statusData.online);
-                    }
-                }
-            } catch (error) {
-                console.error("Failed to fetch user or agent status:", error);
-                if (isMounted) {
-                    clearAuthSession();
-                    setUser(null);
-                    setAuthChecking(false);
-                    navigate("/auth/login", { replace: true, state: { from: location.pathname } });
-                }
-            }
+        if (status === "guest") {
+            navigate("/auth/login", { replace: true, state: { from: location.pathname } });
         }
+    }, [status, location.pathname, navigate]);
 
-        fetchUser();
+    useEffect(() => {
+        if (!user?.agentCode) return;
+        let active = true;
+
+        apiRequest("/agent/status")
+            .then((data) => {
+                if (active && typeof data.online === "boolean") setAgentOnline(data.online);
+            })
+            .catch((error) => console.error("Failed to fetch agent status:", error));
+
         return () => {
-            isMounted = false;
+            active = false;
         };
-        // Re-verify the session with the server on every dashboard navigation.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [location.pathname]);
+    }, [user?.agentCode, location.pathname]);
 
     // Real-time agent status via Socket.IO
     useEffect(() => {
         if (!user?.agentCode) return;
-        const backendUrl = BACKEND_URL;
-        const socket = io(backendUrl);
-
-        socket.emit("register_dashboard", { agentCode: user.agentCode });
+        const socket = createDashboardSocket();
 
         socket.on("agent_status", (payload) => {
             if (typeof payload?.online === "boolean") {
@@ -259,16 +208,23 @@ export default function Layout({ children }) {
         },
     ];
 
-    if (authChecking) {
+    if (status === "checking" || status === "unreachable") {
         return (
             <div className="min-h-screen bg-[#ffffff] flex flex-col items-center justify-center text-[#000000] font-sans">
                 <div className="mb-4 flex items-center justify-center">
                     <PackPortLogo size={36} showBadge={false} />
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#737373] font-mono">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#000000]" />
-                    <span>Verifying session...</span>
-                </div>
+                {status === "checking" ? (
+                    <div className="flex items-center gap-2 text-xs text-[#737373] font-mono">
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#000000]" />
+                        <span>Verifying session...</span>
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center gap-3 text-sm text-[#737373]">
+                        <span>Could not reach the server.</span>
+                        <Button onClick={retry}>Try again</Button>
+                    </div>
+                )}
             </div>
         );
     }
