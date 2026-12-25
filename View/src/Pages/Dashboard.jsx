@@ -2,29 +2,11 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { io } from "socket.io-client";
 import { getAuthHeaders } from "../lib/auth";
-import { Search, Bell, ArrowUpRight, Sparkles, Code2, RefreshCw, Terminal, CheckCircle2, Zap, X, ChevronRight, Menu, LayoutDashboard, Download, Info } from "lucide-react";
+import { Search, Bell, ArrowUpRight, Sparkles, Code2, RefreshCw, Terminal, CheckCircle2, Zap, X, ChevronRight, Menu } from "lucide-react";
 import ActiveUpdateSection from "../components/ActiveUpdateSection";
 import PackPortLogo from "../components/PackPortLogo";
 import { PythonIcon, NodeIcon, OllamaIcon } from "../components/Navbar";
 import { BACKEND_URL } from "@/lib/config";
-
-function GithubIcon({ size = 14, className = "" }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-    >
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-      />
-    </svg>
-  );
-}
 
 // Ecosystem metadata configuration
 const ECOSYSTEM_CONFIG = {
@@ -528,146 +510,115 @@ export default function Dashboard() {
   const displayName = user?.name ? user.name.split(" ")[0] : "Developer";
 
   return (
-    <div className="min-h-screen w-full bg-[#111317] text-[#f0f3f6] font-sans selection:bg-[#f43f5e]/30 selection:text-white pb-16">
-      {/* ─────────────────────────────────────────────────────────────
-          1. TOP NAVIGATION BAR (Important Pages Directly In Main Nav)
-      ───────────────────────────────────────────────────────────── */}
-      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/6 bg-[#111317]/90 backdrop-blur-md sticky top-0 z-40">
-        {/* Left: Mobile Drawer Trigger & Workstation Telemetry Context */}
+    <div className="min-h-screen w-full bg-[#ffffff] text-[#000000] font-sans pb-16">
+      {/* Top Navigation Bar */}
+      <header className="w-full px-6 h-14 flex items-center justify-between border-b border-[#e5e5e5] bg-[#ffffff] sticky top-0 z-40">
         <div className="flex items-center gap-3">
           {outletCtx.onToggleSidebar && (
             <button
               onClick={outletCtx.onToggleSidebar}
-              className="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+              className="md:hidden p-1.5 rounded-full text-[#000000] active:bg-[#fafafa] cursor-pointer"
               title="Open Navigation Drawer"
             >
               <Menu size={20} />
             </button>
           )}
 
-          {/* Mobile-only brand */}
-          <Link to="/dashboard" className="md:hidden flex items-center gap-2 group">
+          <Link to="/dashboard" className="md:hidden flex items-center gap-2">
             <PackPortLogo size={26} showBadge={false} />
-            <span className="text-base font-bold tracking-tight text-white">PackPort</span>
           </Link>
 
-          {/* Desktop Workstation Status indicator */}
-          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-gray-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-gray-300 font-semibold">Local Workstation</span>
-            <span className="text-gray-600">/</span>
-            <span className="text-gray-400">Telemetry Live</span>
+          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-[#737373]">
+            <span className={`w-2 h-2 rounded-full ${agentOnline ? "bg-[#27c93f]" : "bg-[#a3a3a3]"}`} />
+            <span className="text-[#000000] font-medium">Local Workstation</span>
+            <span className="text-[#d4d4d4]">/</span>
+            <span>{agentOnline ? "Live" : "Standby"}</span>
           </div>
         </div>
 
-        {/* Center: Floating Capsule Pill Navigation to Important Pages */}
-        <nav
-          className="hidden md:flex items-center bg-[#12141c]/90 border border-white/10 rounded-full p-1 shadow-[0_4px_24px_rgba(0,0,0,0.5)] backdrop-blur-md gap-0.5"
-          aria-label="Main Navigation"
-        >
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#252a36] text-white border border-white/12 shadow-inner transition-colors"
-          >
-            <LayoutDashboard size={14} className="text-blue-400" />
-            <span>Dashboard</span>
+        <nav className="hidden md:flex items-center gap-5" aria-label="Main Navigation">
+          <Link to="/dashboard" className="text-sm font-medium text-[#000000] underline underline-offset-4">
+            Dashboard
           </Link>
-          <Link
-            to="/docs/cli"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/4 transition-colors"
-          >
-            <Terminal size={14} className="text-zinc-400" />
-            <span>Docs</span>
+          <Link to="/docs/cli" className="text-sm font-medium text-[#525252]">
+            Docs
           </Link>
-          <Link
-            to="/download"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/4 transition-colors"
-          >
-            <Download size={14} className="text-zinc-400" />
-            <span>Download</span>
+          <Link to="/download" className="text-sm font-medium text-[#525252]">
+            Download
           </Link>
-          <Link
-            to="/about"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/4 transition-colors"
-          >
-            <Info size={14} className="text-zinc-400" />
-            <span>About Us</span>
+          <Link to="/about" className="text-sm font-medium text-[#525252]">
+            About
           </Link>
           <a
             href="https://github.com/ShauryaG05/PackPort"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/4 transition-colors"
+            className="text-sm font-medium text-[#525252]"
           >
-            <GithubIcon size={14} className="text-zinc-400" />
-            <span className="hidden lg:inline">GitHub</span>
+            GitHub
           </a>
         </nav>
 
-        {/* Right: Search, Notifications, Avatar */}
-        <div className="flex items-center gap-3">
-          {/* Search Button */}
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => setSearchOpen(true)}
-            className="w-9 h-9 rounded-full bg-[#1c1f26] border border-white/8 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-center text-[#525252] active:text-[#000000] cursor-pointer"
             title="Search packages (⌘K)"
           >
             <Search size={16} />
           </button>
 
-          {/* Notifications Bell */}
           <div className="relative">
             <button
               onClick={() => setNotificationsOpen(!notificationsOpen)}
-              className="w-9 h-9 rounded-full bg-[#1c1f26] border border-white/8 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all relative cursor-pointer"
+              className="w-9 h-9 rounded-full bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-center text-[#525252] active:text-[#000000] relative cursor-pointer"
               title="Notifications"
             >
               <Bell size={16} />
               {activeUpdates.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ff2e7e] animate-ping" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#000000]" />
               )}
             </button>
 
-            {/* Notification Popover */}
             {notificationsOpen && (
-              <div className="absolute right-0 mt-2 w-80 bg-[#1a1d24] border border-white/10 rounded-2xl p-4 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                  <span className="text-xs font-bold text-white">System Notifications</span>
+              <div className="absolute right-0 mt-2 w-80 bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-4 z-50">
+                <div className="flex items-center justify-between pb-3 border-b border-[#e5e5e5]">
+                  <span className="text-xs font-medium text-[#000000]">Notifications</span>
                   <button
                     onClick={() => setNotificationsOpen(false)}
-                    className="text-gray-400 hover:text-white text-xs"
+                    className="text-[#737373] text-xs cursor-pointer"
                   >
                     Close
                   </button>
                 </div>
                 <div className="py-2 space-y-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-white/3 border border-white/5 flex items-start gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1 shrink-0" />
+                  <div className="p-2.5 rounded-[8px] bg-[#fafafa] border border-[#e5e5e5] flex items-start gap-2.5">
+                    <span className={`w-2 h-2 rounded-full mt-1 shrink-0 ${agentOnline ? "bg-[#27c93f]" : "bg-[#a3a3a3]"}`} />
                     <div>
-                      <p className="text-white font-medium">Agent Sync Active</p>
-                      <p className="text-gray-400 text-[11px]">
+                      <p className="text-[#000000] font-medium">Agent Sync</p>
+                      <p className="text-[#737373] text-[11px]">
                         {agentOnline ? "Connected and listening to socket stream" : "Daemon offline. Run `packport start`"}
                       </p>
                     </div>
                   </div>
                   {activeUpdates.length > 0 && (
-                    <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300">
-                      <p className="font-semibold">{activeUpdates.length} update task(s) active</p>
+                    <div className="p-2.5 rounded-[8px] bg-[#fafafa] border border-[#e5e5e5] text-[#000000]">
+                      <p className="font-medium">{activeUpdates.length} update task(s) active</p>
                       <button
                         onClick={() => {
                           setNotificationsOpen(false);
                           setShowUpdateDrawer(true);
                         }}
-                        className="text-[11px] underline mt-1 block"
+                        className="text-[11px] underline mt-1 block cursor-pointer"
                       >
                         View live logs
                       </button>
                     </div>
                   )}
                   {globalStats.totalOutdated > 0 && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300">
-                      <p className="font-semibold">{globalStats.totalOutdated} packages need upgrade</p>
-                      <p className="text-[11px] text-gray-400 mt-0.5">Python & npm registries monitored</p>
+                    <div className="p-2.5 rounded-[8px] bg-[#fafafa] border border-[#e5e5e5] text-[#000000]">
+                      <p className="font-medium">{globalStats.totalOutdated} packages need upgrade</p>
+                      <p className="text-[11px] text-[#737373] mt-0.5">Python &amp; npm registries monitored</p>
                     </div>
                   )}
                 </div>
@@ -675,229 +626,164 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* User Profile Avatar with glowing amber ring */}
           <Link
             to="/user"
-            className="relative group p-0.5 rounded-full"
+            className="w-9 h-9 rounded-full bg-[#000000] text-[#ffffff] flex items-center justify-center overflow-hidden text-xs font-medium"
             title={`Logged in as ${user?.name || "Developer"}`}
           >
-            <div className="w-9 h-9 rounded-full bg-linear-to-tr from-amber-500 via-rose-500 to-orange-400 p-0.5 transition-transform group-hover:scale-105">
-              <div className="w-full h-full rounded-full bg-[#111317] flex items-center justify-center overflow-hidden">
-                {user?.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-xs font-bold text-amber-300">
-                    {user?.name ? user.name[0].toUpperCase() : "D"}
-                  </span>
-                )}
-              </div>
-            </div>
+            {user?.avatarUrl ? (
+              <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+            ) : (
+              <span>{user?.name ? user.name[0].toUpperCase() : "D"}</span>
+            )}
           </Link>
         </div>
       </header>
 
       {/* Main Canvas Container */}
-      <main className="max-w-350 mx-auto px-6 pt-8 space-y-8">
-        {/* ─────────────────────────────────────────────────────────────
-            2. HERO GREETING & HORIZONTAL STATUS ROW
-        ───────────────────────────────────────────────────────────── */}
-        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <main className="max-w-[1120px] mx-auto px-6 pt-10 space-y-8">
+        {/* Hero Greeting & Status Row */}
+        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#e5e5e5]">
           <div className="space-y-4">
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            <h1 className="font-display text-[28px] sm:text-[36px] font-medium text-[#000000] leading-[1.15]">
               Welcome back, {displayName}
             </h1>
 
-            {/* Horizontal Sub-Badges (Real Telemetry Data) */}
-            <div className="flex flex-wrap items-center gap-6 text-xs text-gray-400">
-              {/* Badge 1: Python Packages (Hot Pink) */}
-              <Link to="/package/python" className="space-y-1.5 hover:opacity-90 transition-opacity">
-                <span className="block text-[11px] font-medium text-gray-400">Python (PyPI)</span>
-                <span className="inline-flex items-center justify-center px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#ff2e7e] shadow-xs">
-                  {ecosystems.python.packages.length} Packages
-                </span>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <Link
+                to="/package/python"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#000000] text-[#ffffff] font-medium"
+              >
+                <span>Python</span>
+                <span className="font-mono opacity-80">{ecosystems.python.packages.length}</span>
               </Link>
 
-              {/* Badge 2: Node.js Packages (Solid White) */}
-              <Link to="/package/node" className="space-y-1.5 hover:opacity-90 transition-opacity">
-                <span className="block text-[11px] font-medium text-gray-400">Node.js (npm)</span>
-                <span className="inline-flex items-center justify-center px-4 py-1.5 rounded-full text-xs font-bold text-black bg-white shadow-xs">
-                  {ecosystems.node.packages.length} Packages
-                </span>
+              <Link
+                to="/package/node"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-[#000000] font-medium"
+              >
+                <span>Node.js</span>
+                <span className="font-mono text-[#737373]">{ecosystems.node.packages.length}</span>
               </Link>
 
-              {/* Badge 3: Ollama Models (Slate Capsule) */}
-              <Link to="/package/ollama" className="space-y-1.5 hover:opacity-90 transition-opacity">
-                <span className="block text-[11px] font-medium text-gray-400">Ollama Local AI</span>
-                <span className="inline-flex items-center justify-center px-4 py-1.5 rounded-full text-xs font-medium text-gray-300 bg-[#282c35] border border-white/5">
-                  Models Active
-                </span>
+              <Link
+                to="/package/ollama"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-[#000000] font-medium"
+              >
+                <span>Ollama</span>
+                <span className="font-mono text-[#737373]">Active</span>
               </Link>
 
-              {/* Badge 4: Telemetry Daemon Status */}
-              <div className="space-y-1.5">
-                <span className="block text-[11px] font-medium text-gray-400">Telemetry Daemon</span>
-                <span className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium border ${
-                  agentOnline
-                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                    : "bg-[#22252c] text-gray-400 border-white/8"
-                }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${agentOnline ? "bg-emerald-400 animate-ping" : "bg-gray-500"}`} />
-                  {agentOnline ? "Connected" : "Standby"}
-                </span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#ffffff] border border-[#e5e5e5] text-[#525252] font-medium">
+                <span className={`w-2 h-2 rounded-full ${agentOnline ? "bg-[#27c93f]" : "bg-[#a3a3a3]"}`} />
+                {agentOnline ? "Daemon Connected" : "Daemon Standby"}
+              </span>
             </div>
           </div>
 
-          {/* Right Key Metric Counters (Real Telemetry KPIs) */}
           <div className="flex items-center gap-8 pt-2 lg:pt-0">
-            {/* Metric 1: Updates Pending */}
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className={`inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  globalStats.totalOutdated > 0
-                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                    : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                }`}>
-                  {globalStats.totalOutdated > 0 ? "Drift" : "Synced"}
-                </span>
-                <span className="text-3xl font-light text-white tracking-tight font-mono">
-                  {globalStats.totalOutdated}
-                </span>
+            <div className="space-y-0.5">
+              <div className="font-display text-3xl font-medium text-[#000000]">
+                {globalStats.totalOutdated}
               </div>
-              <span className="text-xs text-gray-400 block font-normal">Updates pending</span>
+              <span className="text-xs text-[#737373] block">Updates pending</span>
             </div>
 
-            {/* Metric 2: Up to Date Packages */}
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
-                  {globalStats.globalHealthPercent}%
-                </span>
-                <span className="text-3xl font-light text-white tracking-tight font-mono">
+            <div className="space-y-0.5">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-3xl font-medium text-[#000000]">
                   {globalStats.healthyPkgs}
                 </span>
+                <span className="text-xs font-mono text-[#737373]">{globalStats.globalHealthPercent}%</span>
               </div>
-              <span className="text-xs text-gray-400 block font-normal">Up to date</span>
+              <span className="text-xs text-[#737373] block">Up to date</span>
             </div>
 
-            {/* Metric 3: Monitored Dependencies */}
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[10px] font-bold border border-blue-500/30">
-                  3 Runtimes
-                </span>
-                <span className="text-3xl font-light text-white tracking-tight font-mono">
-                  {globalStats.totalPkgs}
-                </span>
+            <div className="space-y-0.5">
+              <div className="font-display text-3xl font-medium text-[#000000]">
+                {globalStats.totalPkgs}
               </div>
-              <span className="text-xs text-gray-400 block font-normal">Monitored dependencies</span>
+              <span className="text-xs text-[#737373] block">Monitored packages</span>
             </div>
           </div>
         </section>
 
-        {/* ─────────────────────────────────────────────────────────────
-            3. MAIN GRID - ROW 1: SUMMARY | FREQUENCY CHART | VULNERABILITY
-        ───────────────────────────────────────────────────────────── */}
-        <section className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
-          {/* ── CARD 1: ECOSYSTEM HEALTH SUMMARY (Left, 3 cols) ── */}
-          <div className="md:col-span-3 bg-[#181a20] border border-white/6 rounded-[28px] p-6 flex flex-col justify-between shadow-xl">
+        {/* Row 1: Summary | Version Audit | Security & Drift */}
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+          {/* Card 1: Telemetry Summary */}
+          <div className="md:col-span-3 bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-6 flex flex-col justify-between">
             <div>
-              <h3 className="text-base font-semibold text-white tracking-tight mb-5">Telemetry Summary</h3>
+              <h3 className="font-display text-lg font-medium text-[#000000] mb-4">Telemetry Summary</h3>
 
-              <div className="space-y-3">
-                {/* Item: Healthy Packages */}
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#20232b] border border-white/4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#10b981]" />
-                    <span className="text-xs font-medium text-gray-300">Up to Date</span>
-                  </div>
-                  <span className="text-xs font-mono text-emerald-400 font-semibold">{globalStats.healthyPkgs}</span>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-full bg-[#fafafa] border border-[#e5e5e5]">
+                  <span className="text-xs font-medium text-[#525252]">Up to Date</span>
+                  <span className="text-xs font-mono text-[#000000] font-medium">{globalStats.healthyPkgs}</span>
                 </div>
 
-                {/* Item: Outdated / Drift */}
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#20232b] border border-white/4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#ff2e7e]" />
-                    <span className="text-xs font-medium text-gray-300">Updates Pending</span>
-                  </div>
-                  <span className="text-xs font-mono text-amber-400 font-semibold">{globalStats.totalOutdated}</span>
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-full bg-[#fafafa] border border-[#e5e5e5]">
+                  <span className="text-xs font-medium text-[#525252]">Updates Pending</span>
+                  <span className="text-xs font-mono text-[#000000] font-medium">{globalStats.totalOutdated}</span>
                 </div>
 
-                {/* Item: Active Tasks */}
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#20232b] border border-white/4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#3b82f6]" />
-                    <span className="text-xs font-medium text-gray-300">Active Tasks</span>
-                  </div>
-                  <span className="text-xs font-mono text-blue-400 font-semibold">{activeUpdates.length}</span>
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-full bg-[#fafafa] border border-[#e5e5e5]">
+                  <span className="text-xs font-medium text-[#525252]">Active Tasks</span>
+                  <span className="text-xs font-mono text-[#000000] font-medium">{activeUpdates.length}</span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Alert / Info Box */}
-            <div className="mt-6 flex items-start gap-2.5 p-3 rounded-xl bg-white/2 border border-white/5">
-              <span className="text-gray-400 text-xs mt-0.5">ℹ</span>
-              <p className="text-[11px] text-gray-400 leading-snug">
-                {globalStats.totalOutdated > 0
-                  ? `${globalStats.totalOutdated} packages have newer versions in upstream PyPI or npm registries.`
-                  : "All monitored package environments are fully synchronized and healthy."}
-              </p>
-            </div>
+            <p className="mt-6 pt-4 border-t border-[#e5e5e5] text-xs text-[#737373] leading-relaxed">
+              {globalStats.totalOutdated > 0
+                ? `${globalStats.totalOutdated} packages have newer versions in upstream registries.`
+                : "All monitored package environments are synchronized."}
+            </p>
           </div>
 
-          {/* ── CARD 2: VERSION AUDIT & ENVIRONMENT CHECK CONTROL ── */}
-          <div className="md:col-span-6 bg-[#181a20] border border-white/6 rounded-[28px] p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
-            {/* Header: Title + Global Check Button */}
-            <div className="flex items-center justify-between mb-4">
+          {/* Card 2: Version Audit & Environment Check Control */}
+          <div className="md:col-span-6 bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-6 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-base font-semibold text-white tracking-tight flex items-center gap-2">
-                  <span>Version Check & Telemetry Audit</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <h3 className="font-display text-lg font-medium text-[#000000]">
+                  Version Check &amp; Audit
                 </h3>
-                <p className="text-xs text-gray-400 mt-1">
-                  Request on-demand version detection & package drift audits across local daemons
+                <p className="text-xs text-[#737373] mt-0.5">
+                  Run on-demand version detection across local daemons
                 </p>
               </div>
 
               <button
                 onClick={triggerScanAll}
                 disabled={scanning || Object.values(scanningLangs).some(Boolean)}
-                className="bg-[#242933] hover:bg-[#2d3442] text-white border border-white/8 px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="bg-[#000000] active:bg-[#090909] text-[#ffffff] px-4 h-8 rounded-full text-xs font-medium flex items-center gap-1.5 disabled:bg-[#fafafa] disabled:text-[#a3a3a3] cursor-pointer shrink-0"
               >
-                <RefreshCw size={12} className={scanning ? "animate-spin text-primary" : "text-gray-400"} />
+                <RefreshCw size={12} className={scanning ? "animate-spin" : ""} />
                 <span>{scanning ? "Auditing..." : "Check All"}</span>
               </button>
             </div>
 
-            {/* 3 Runtime Version Check Action Cards */}
-            <div className="space-y-3 my-auto">
-              {/* Runtime 1: Python */}
-              <div className="p-3.5 rounded-2xl bg-[#20232b] hover:bg-[#232731] border border-white/4 transition-all flex items-center justify-between gap-3 group">
+            <div className="space-y-2.5 my-auto">
+              {/* Python */}
+              <div className="p-3.5 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <PythonIcon size={18} />
+                  <div className="w-9 h-9 rounded-full bg-[#ffffff] border border-[#e5e5e5] flex items-center justify-center shrink-0 text-[#000000]">
+                    <PythonIcon size={16} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-white tracking-tight">Python Runtime</span>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                      <span className="text-sm font-medium text-[#000000]">Python</span>
+                      <span className="text-[11px] font-mono text-[#737373]">
                         {ecosystems.python.packages.length} pkgs
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
-                      <span>{ecosystems.python.runtimeVersion || "Python 3.x (Active)"}</span>
-                      <span className="text-gray-600">•</span>
-                      {ecosystems.python.outdated.length > 0 ? (
-                        <span className="text-amber-400 font-medium flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                          {ecosystems.python.outdated.length} outdated
-                        </span>
-                      ) : (
-                        <span className="text-emerald-400 font-medium flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          Up to date
-                        </span>
-                      )}
+                    <div className="flex items-center gap-2 text-xs text-[#737373] mt-0.5">
+                      <span className="font-mono">{ecosystems.python.runtimeVersion || "Python 3.x"}</span>
+                      <span>•</span>
+                      <span>
+                        {ecosystems.python.outdated.length > 0
+                          ? `${ecosystems.python.outdated.length} outdated`
+                          : "Up to date"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -905,40 +791,34 @@ export default function Dashboard() {
                 <button
                   onClick={() => triggerScanRuntime("python")}
                   disabled={scanningLangs.python || scanning}
-                  className="bg-[#282d38] hover:bg-sky-500/15 text-gray-200 hover:text-sky-300 border border-white/8 hover:border-sky-500/30 px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer shadow-xs"
+                  className="bg-[#ffffff] border border-[#d4d4d4] text-[#000000] px-3.5 h-8 rounded-full text-xs font-medium flex items-center gap-1.5 disabled:opacity-50 shrink-0 cursor-pointer"
                 >
-                  <RefreshCw size={12} className={scanningLangs.python ? "animate-spin text-sky-400" : "text-gray-400 group-hover:text-sky-400"} />
-                  <span>{scanningLangs.python ? "Checking..." : "Check Python"}</span>
+                  <RefreshCw size={12} className={scanningLangs.python ? "animate-spin" : ""} />
+                  <span>{scanningLangs.python ? "Checking..." : "Check"}</span>
                 </button>
               </div>
 
-              {/* Runtime 2: Node.js */}
-              <div className="p-3.5 rounded-2xl bg-[#20232b] hover:bg-[#232731] border border-white/4 transition-all flex items-center justify-between gap-3 group">
+              {/* Node.js */}
+              <div className="p-3.5 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <NodeIcon size={18} />
+                  <div className="w-9 h-9 rounded-full bg-[#ffffff] border border-[#e5e5e5] flex items-center justify-center shrink-0 text-[#000000]">
+                    <NodeIcon size={16} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-white tracking-tight">Node.js Engine</span>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="text-sm font-medium text-[#000000]">Node.js</span>
+                      <span className="text-[11px] font-mono text-[#737373]">
                         {ecosystems.node.packages.length} pkgs
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
-                      <span>{ecosystems.node.runtimeVersion || "Node.js (Active)"}</span>
-                      <span className="text-gray-600">•</span>
-                      {ecosystems.node.outdated.length > 0 ? (
-                        <span className="text-amber-400 font-medium flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                          {ecosystems.node.outdated.length} outdated
-                        </span>
-                      ) : (
-                        <span className="text-emerald-400 font-medium flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          Up to date
-                        </span>
-                      )}
+                    <div className="flex items-center gap-2 text-xs text-[#737373] mt-0.5">
+                      <span className="font-mono">{ecosystems.node.runtimeVersion || "Node.js"}</span>
+                      <span>•</span>
+                      <span>
+                        {ecosystems.node.outdated.length > 0
+                          ? `${ecosystems.node.outdated.length} outdated`
+                          : "Up to date"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -946,33 +826,28 @@ export default function Dashboard() {
                 <button
                   onClick={() => triggerScanRuntime("node")}
                   disabled={scanningLangs.node || scanning}
-                  className="bg-[#282d38] hover:bg-emerald-500/15 text-gray-200 hover:text-emerald-300 border border-white/8 hover:border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer shadow-xs"
+                  className="bg-[#ffffff] border border-[#d4d4d4] text-[#000000] px-3.5 h-8 rounded-full text-xs font-medium flex items-center gap-1.5 disabled:opacity-50 shrink-0 cursor-pointer"
                 >
-                  <RefreshCw size={12} className={scanningLangs.node ? "animate-spin text-emerald-400" : "text-gray-400 group-hover:text-emerald-400"} />
-                  <span>{scanningLangs.node ? "Checking..." : "Check Node"}</span>
+                  <RefreshCw size={12} className={scanningLangs.node ? "animate-spin" : ""} />
+                  <span>{scanningLangs.node ? "Checking..." : "Check"}</span>
                 </button>
               </div>
 
-              {/* Runtime 3: Ollama */}
-              <div className="p-3.5 rounded-2xl bg-[#20232b] hover:bg-[#232731] border border-white/4 transition-all flex items-center justify-between gap-3 group">
+              {/* Ollama */}
+              <div className="p-3.5 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <OllamaIcon size={18} />
+                  <div className="w-9 h-9 rounded-full bg-[#ffffff] border border-[#e5e5e5] flex items-center justify-center shrink-0 text-[#000000]">
+                    <OllamaIcon size={16} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-white tracking-tight">Ollama Local AI</span>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                        Weights Active
-                      </span>
+                      <span className="text-sm font-medium text-[#000000]">Ollama</span>
+                      <span className="text-[11px] font-mono text-[#737373]">Local AI</span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
-                      <span>{ecosystems.ollama.runtimeVersion || "v0.3.12 (Local Server)"}</span>
-                      <span className="text-gray-600">•</span>
-                      <span className="text-emerald-400 font-medium flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        Up to date
-                      </span>
+                    <div className="flex items-center gap-2 text-xs text-[#737373] mt-0.5">
+                      <span className="font-mono">{ecosystems.ollama.runtimeVersion || "v0.3.12"}</span>
+                      <span>•</span>
+                      <span>Up to date</span>
                     </div>
                   </div>
                 </div>
@@ -980,93 +855,73 @@ export default function Dashboard() {
                 <button
                   onClick={() => triggerScanRuntime("ollama")}
                   disabled={scanningLangs.ollama || scanning}
-                  className="bg-[#282d38] hover:bg-purple-500/15 text-gray-200 hover:text-purple-300 border border-white/8 hover:border-purple-500/30 px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer shadow-xs"
+                  className="bg-[#ffffff] border border-[#d4d4d4] text-[#000000] px-3.5 h-8 rounded-full text-xs font-medium flex items-center gap-1.5 disabled:opacity-50 shrink-0 cursor-pointer"
                 >
-                  <RefreshCw size={12} className={scanningLangs.ollama ? "animate-spin text-purple-400" : "text-gray-400 group-hover:text-purple-400"} />
-                  <span>{scanningLangs.ollama ? "Checking..." : "Check Ollama"}</span>
+                  <RefreshCw size={12} className={scanningLangs.ollama ? "animate-spin" : ""} />
+                  <span>{scanningLangs.ollama ? "Checking..." : "Check"}</span>
                 </button>
               </div>
             </div>
 
-            {/* Bottom Status / Feedback Toast */}
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
-              <span className="text-gray-400 flex items-center gap-1.5 text-xs">
+            <div className="mt-4 pt-3 border-t border-[#e5e5e5] flex items-center justify-between text-xs text-[#737373]">
+              <span>
                 {lastCheckMessage ? (
-                  <span className="text-emerald-400 flex items-center gap-1.5 font-medium animate-pulse">
-                    <CheckCircle2 size={13} className="text-emerald-400" />
+                  <span className="text-[#000000] font-medium flex items-center gap-1.5">
+                    <CheckCircle2 size={13} />
                     {lastCheckMessage}
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-gray-400 text-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <span>Agent sockets active</span>
-                    <span className="text-gray-600">•</span>
-                    <span>Real-time telemetry monitoring</span>
-                  </span>
+                  "Real-time telemetry monitoring"
                 )}
               </span>
 
-              <Link
-                to="/docs/cli"
-                className="text-xs font-medium text-gray-400 hover:text-white flex items-center gap-1 transition-colors"
-              >
+              <Link to="/docs/cli" className="text-[#000000] underline font-medium flex items-center gap-0.5">
                 <span>Daemon Docs</span>
                 <ChevronRight size={13} />
               </Link>
             </div>
           </div>
 
-          {/* ── CARD 3: SECURITY & DRIFT (Right, 3 cols - Electric Blue Accent Card) ── */}
-          <div className="md:col-span-3 bg-linear-to-b from-[#2563eb] to-[#1d4ed8] rounded-[28px] p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden group">
-            {/* Top Row: Title + Circular Arrow */}
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white tracking-tight">Security & Drift</h3>
-              <Link
-                to="/docs/cli"
-                className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all cursor-pointer"
-                title="View Security & Vulnerability Docs"
-              >
-                <ArrowUpRight size={16} />
-              </Link>
-            </div>
-
-            {/* Description Text */}
-            <p className="text-xs text-white/90 leading-relaxed font-normal mt-3">
-              Automated dependency drift & CVE audit tracking across your local developer environments
-            </p>
-
-            {/* 3D Stacked Tilted Cards */}
-            <div className="mt-8 relative h-26 flex flex-col justify-center items-center">
-              {/* Front Top Card: Outdated Packages */}
-              <div className="w-[96%] h-11 rounded-xl bg-white text-gray-900 flex items-center justify-between px-4 -rotate-2 transform shadow-xl z-20">
-                <span className="text-xs font-bold text-gray-900 tracking-tight">Outdated Packages</span>
-                <span className="px-2 py-0.5 rounded-full bg-black text-white text-[10px] font-bold font-mono">
-                  {globalStats.totalOutdated}
-                </span>
+          {/* Card 3: Single Inverted Dark Surface — Security & Drift */}
+          <div className="md:col-span-3 bg-[#171717] text-[#ffffff] rounded-[12px] p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-display text-lg font-medium text-[#ffffff]">Security &amp; Drift</h3>
+                <Link
+                  to="/docs/cli"
+                  className="w-8 h-8 rounded-full bg-[#ffffff] text-[#000000] flex items-center justify-center"
+                  title="View Security & Vulnerability Docs"
+                >
+                  <ArrowUpRight size={15} />
+                </Link>
               </div>
 
-              {/* Back Bottom Card: Monitored Runtimes */}
-              <div className="w-[92%] h-11 rounded-xl bg-blue-300/30 backdrop-blur-sm border border-white/30 flex items-center justify-between px-4 rotate-2 transform -mt-2 shadow-lg z-10">
-                <span className="text-xs font-bold text-white tracking-tight">Monitored Runtimes</span>
-                <span className="px-2 py-0.5 rounded-full bg-black text-white text-[10px] font-bold font-mono">
-                  3
-                </span>
+              <p className="text-sm text-[rgba(255,255,255,0.7)] leading-relaxed">
+                Automated dependency drift and audit tracking across your local environments.
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-2.5">
+              <div className="px-4 py-2.5 rounded-full bg-[#ffffff] text-[#000000] flex items-center justify-between">
+                <span className="text-xs font-medium">Outdated Packages</span>
+                <span className="text-xs font-mono font-medium">{globalStats.totalOutdated}</span>
+              </div>
+              <div className="px-4 py-2.5 rounded-full border border-[rgba(255,255,255,0.2)] text-[#ffffff] flex items-center justify-between">
+                <span className="text-xs font-medium">Monitored Runtimes</span>
+                <span className="text-xs font-mono">3</span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ─────────────────────────────────────────────────────────────
-            4. MAIN GRID - ROW 2: PRIORITY UPGRADES | STATISTICS | COPILOT
-        ───────────────────────────────────────────────────────────── */}
-        <section className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
-          {/* ── CARD 4: PRIORITY PACKAGE UPGRADES (Left, 5 cols) ── */}
-          <div className="md:col-span-5 bg-[#181a20] border border-white/6 rounded-[28px] p-6 flex flex-col justify-between shadow-xl">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4">
+        {/* Row 2: Priority Upgrades | Telemetry Stats | Copilot */}
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+          {/* Card 4: Priority Package Upgrades */}
+          <div className="md:col-span-5 bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-6 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <div>
-                <h3 className="text-base font-semibold text-white tracking-tight">Priority Package Upgrades</h3>
-                <p className="text-[11px] text-gray-400 mt-0.5">Real-time dependency drift detected across local runtimes</p>
+                <h3 className="font-display text-lg font-medium text-[#000000]">Priority Upgrades</h3>
+                <p className="text-xs text-[#737373] mt-0.5">Dependency drift detected across runtimes</p>
               </div>
 
               {globalStats.totalOutdated > 0 && (
@@ -1074,69 +929,61 @@ export default function Dashboard() {
                   onClick={() => {
                     globalStats.allOutdatedList.forEach((pkg) => handleUpgradePackage(pkg));
                   }}
-                  className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold hover:bg-emerald-500/30 transition-colors cursor-pointer"
+                  className="px-3.5 h-8 rounded-full bg-[#000000] text-[#ffffff] text-xs font-medium cursor-pointer shrink-0"
                 >
                   Upgrade All ({globalStats.totalOutdated})
                 </button>
               )}
             </div>
 
-            {/* Outdated Packages Grid or Synchronized State */}
             {globalStats.allOutdatedList.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
                 {globalStats.allOutdatedList.slice(0, 2).map((pkg, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-2xl bg-[#20232b] border border-white/4 space-y-3 flex flex-col justify-between hover:border-white/10 transition-colors"
+                    className="p-4 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] space-y-3 flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        pkg.language === "python"
-                          ? "bg-blue-500/10 text-blue-300 border border-blue-500/20"
-                          : "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
-                      }`}>
-                        {pkg.language === "python" ? "Python (PyPI)" : "Node.js (npm)"}
+                      <span className="text-[11px] font-mono text-[#525252]">
+                        {pkg.language === "python" ? "Python" : "Node.js"}
                       </span>
-                      <span className="text-[10px] font-mono text-amber-400 font-semibold">Update Drift</span>
+                      <span className="text-[11px] font-mono text-[#737373]">Drift</span>
                     </div>
 
                     <div>
-                      <p className="text-sm font-bold text-white font-mono truncate">{pkg.name}</p>
-                      <p className="text-xs text-gray-400 font-mono mt-1">
-                        v{pkg.currentVersion} → <span className="text-emerald-400 font-bold">v{pkg.latestVersion}</span>
+                      <p className="text-sm font-medium text-[#000000] font-mono truncate">{pkg.name}</p>
+                      <p className="text-xs text-[#737373] font-mono mt-1">
+                        v{pkg.currentVersion} → <span className="text-[#000000] font-medium">v{pkg.latestVersion}</span>
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-white/5">
-                      <Link
-                        to={`/package/${pkg.language}`}
-                        className="text-[11px] text-gray-400 hover:text-white transition-colors"
-                      >
+                    <div className="flex items-center justify-between pt-2 border-t border-[#e5e5e5]">
+                      <Link to={`/package/${pkg.language}`} className="text-xs text-[#525252] underline">
                         Inspect
                       </Link>
                       <button
                         onClick={() => handleUpgradePackage(pkg)}
-                        className="px-3 py-1 rounded-full bg-primary text-white text-[11px] font-semibold hover:bg-primary/90 transition-all cursor-pointer shadow-xs active:scale-95"
+                        className="px-3 h-7 rounded-full bg-[#000000] text-[#ffffff] text-[11px] font-medium cursor-pointer"
                       >
-                        Upgrade Now
+                        Upgrade
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-6 rounded-2xl bg-[#20232b] border border-white/4 my-auto text-center space-y-3">
-                <CheckCircle2 size={32} className="text-emerald-400 mx-auto" />
+              <div className="p-6 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] my-auto text-center space-y-3">
+                <CheckCircle2 size={28} className="text-[#000000] mx-auto" />
                 <div>
-                  <p className="text-sm font-semibold text-white">All Dependencies Up to Date</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    No version drift detected in your local Python and Node.js environments.
+                  <p className="text-sm font-medium text-[#000000]">All dependencies up to date</p>
+                  <p className="text-xs text-[#737373] mt-1">
+                    No version drift detected in your local environments.
                   </p>
                 </div>
                 <button
                   onClick={triggerScanAll}
                   disabled={scanning}
-                  className="px-4 py-1.5 rounded-full bg-[#282d38] hover:bg-[#323846] text-white border border-white/10 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="px-4 h-8 rounded-full bg-[#ffffff] border border-[#d4d4d4] text-[#000000] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw size={12} className={scanning ? "animate-spin" : ""} />
                   <span>{scanning ? "Auditing..." : "Run Fresh Scan"}</span>
@@ -1144,92 +991,80 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* Bottom link to view full packages */}
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
-              <span className="text-gray-400 text-[11px]">
-                {globalStats.totalPkgs} packages actively monitored across workstations
+            <div className="mt-4 pt-3 border-t border-[#e5e5e5] flex items-center justify-between text-xs">
+              <span className="text-[#737373]">
+                {globalStats.totalPkgs} packages monitored
               </span>
-              <Link
-                to="/package/python"
-                className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
-              >
-                <span>View Full Inventory</span>
+              <Link to="/package/python" className="text-[#000000] underline font-medium flex items-center gap-0.5">
+                <span>View Inventory</span>
                 <ChevronRight size={12} />
               </Link>
             </div>
           </div>
 
-          {/* ── CARD 5: ECOSYSTEM DRIFT STATISTICS (Center, 3 cols) ── */}
-          <div className="md:col-span-3 bg-[#181a20] border border-white/6 rounded-[28px] p-6 flex flex-col justify-between shadow-xl relative overflow-hidden corner-peel">
-            {/* Header + Diagonal Arrow */}
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-semibold text-white tracking-tight">Telemetry Stats</h3>
+          {/* Card 5: Telemetry Stats */}
+          <div className="md:col-span-3 bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-6 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-medium text-[#000000]">Telemetry Stats</h3>
               <Link
                 to="/package/python"
-                className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-center text-[#000000]"
                 title="View Packages"
               >
                 <ArrowUpRight size={15} />
               </Link>
             </div>
 
-            {/* Overlapping Bubble Nodes (Calculated from Real Data) */}
-            <div className="relative w-full h-44 flex items-center justify-center my-auto">
-              {/* Bubble 1: Big Hot-Pink Circle (% Outdated or Healthy) */}
-              <div className="absolute left-6 w-32 h-32 rounded-full bg-[#ff2e7e] text-white flex flex-col items-center justify-center shadow-2xl z-20 transition-transform hover:scale-105">
-                <span className="text-2xl font-bold font-mono">
-                  {globalStats.totalPkgs > 0 ? Math.round((globalStats.totalOutdated / globalStats.totalPkgs) * 100) : 0}%
-                </span>
-                <span className="text-[10px] font-medium opacity-90">Outdated</span>
+            <div className="space-y-4 my-auto">
+              <div className="space-y-1.5">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs text-[#737373]">Healthy</span>
+                  <span className="font-display text-2xl font-medium text-[#000000]">{globalStats.globalHealthPercent}%</span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-[#fafafa] border border-[#e5e5e5] overflow-hidden">
+                  <div
+                    className="h-full bg-[#000000] rounded-full transition-all duration-500"
+                    style={{ width: `${globalStats.globalHealthPercent}%` }}
+                  />
+                </div>
               </div>
 
-              {/* Bubble 2: Electric Blue Circle (% Healthy) */}
-              <div className="absolute right-4 bottom-2 w-24 h-24 rounded-full bg-[#3b82f6] text-white flex flex-col items-center justify-center shadow-xl z-30 transition-transform hover:scale-105">
-                <span className="text-lg font-bold font-mono">{globalStats.globalHealthPercent}%</span>
-                <span className="text-[10px] font-medium opacity-90">Healthy</span>
-              </div>
-
-              {/* Bubble 3: Charcoal Circle (Runtimes Monitored) */}
-              <div className="absolute right-10 top-2 w-20 h-20 rounded-full bg-[#292e38] text-gray-300 border border-white/10 flex flex-col items-center justify-center shadow-md z-10 transition-transform hover:scale-105">
-                <span className="text-sm font-bold font-mono text-white">3</span>
-                <span className="text-[9px] opacity-80">Runtimes</span>
+              <div className="grid grid-cols-2 gap-2.5 pt-2">
+                <div className="p-3 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5]">
+                  <span className="text-xs text-[#737373] block">Outdated</span>
+                  <span className="font-mono text-lg font-medium text-[#000000]">
+                    {globalStats.totalPkgs > 0 ? Math.round((globalStats.totalOutdated / globalStats.totalPkgs) * 100) : 0}%
+                  </span>
+                </div>
+                <div className="p-3 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5]">
+                  <span className="text-xs text-[#737373] block">Runtimes</span>
+                  <span className="font-mono text-lg font-medium text-[#000000]">3</span>
+                </div>
               </div>
             </div>
-
-            {/* Subtle bottom space for corner curl */}
-            <div className="h-2" />
           </div>
 
-          {/* ── CARD 6: DEVELOPER COPILOT & QUICK ACTIONS (Right, 4 cols) ── */}
-          <div className="md:col-span-4 bg-[#181a20] border border-white/6 rounded-[28px] p-6 flex flex-col justify-between shadow-xl">
-            {/* Header Greeting */}
+          {/* Card 6: Telemetry Quick Actions & Copilot */}
+          <div className="md:col-span-4 bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-6 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="text-base font-semibold text-white tracking-tight">Hi, {displayName}</h3>
-                <span className="text-base">👋</span>
-              </div>
-              <p className="text-sm font-bold text-white mb-4">Telemetry Quick Actions</p>
+              <h3 className="font-display text-lg font-medium text-[#000000] mb-1">Quick Actions</h3>
+              <p className="text-xs text-[#737373] mb-4">Run audits or ask the telemetry assistant</p>
 
-              {/* 2x2 Action Pills Grid (Real Developer Workflows) */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => triggerScanRuntime("python")}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#20232b] hover:bg-[#282d38] border border-white/4 text-left transition-all group cursor-pointer"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-left cursor-pointer text-xs font-medium text-[#000000]"
                 >
-                  <Code2 size={15} className="text-blue-400 shrink-0" />
-                  <span className="text-xs font-medium text-gray-300 group-hover:text-white truncate">
-                    Audit Python
-                  </span>
+                  <Code2 size={14} className="shrink-0" />
+                  <span className="truncate">Audit Python</span>
                 </button>
 
                 <button
                   onClick={() => triggerScanRuntime("node")}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#20232b] hover:bg-[#282d38] border border-white/4 text-left transition-all group cursor-pointer"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-left cursor-pointer text-xs font-medium text-[#000000]"
                 >
-                  <Zap size={15} className="text-emerald-400 shrink-0" />
-                  <span className="text-xs font-medium text-gray-300 group-hover:text-white truncate">
-                    Audit Node.js
-                  </span>
+                  <Zap size={14} className="shrink-0" />
+                  <span className="truncate">Audit Node.js</span>
                 </button>
 
                 <button
@@ -1240,91 +1075,80 @@ export default function Dashboard() {
                       triggerScanAll();
                     }
                   }}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#20232b] hover:bg-[#282d38] border border-white/4 text-left transition-all group cursor-pointer"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-left cursor-pointer text-xs font-medium text-[#000000]"
                 >
-                  <RefreshCw size={15} className="text-rose-400 shrink-0" />
-                  <span className="text-xs font-medium text-gray-300 group-hover:text-white truncate">
-                    Sync Upstream
-                  </span>
+                  <RefreshCw size={14} className="shrink-0" />
+                  <span className="truncate">Sync Upstream</span>
                 </button>
 
                 <button
                   onClick={() => navigate("/docs/cli")}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#20232b] hover:bg-[#282d38] border border-white/4 text-left transition-all group cursor-pointer"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-left cursor-pointer text-xs font-medium text-[#000000]"
                 >
-                  <Terminal size={15} className="text-purple-400 shrink-0" />
-                  <span className="text-xs font-medium text-gray-300 group-hover:text-white truncate">
-                    CLI Docs
-                  </span>
+                  <Terminal size={14} className="shrink-0" />
+                  <span className="truncate">CLI Docs</span>
                 </button>
               </div>
 
-              {/* Assistant Message Bubble if active */}
               {assistantMessages.length > 0 && (
-                <div className="mt-3 p-3 rounded-xl bg-[#20232b] border border-white/10 text-xs text-gray-300 max-h-24 overflow-y-auto space-y-1">
+                <div className="mt-3 p-3 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] text-xs text-[#525252] max-h-24 overflow-y-auto space-y-1">
                   {assistantMessages.slice(-2).map((msg, idx) => (
                     <div key={idx} className="leading-snug">
-                      <span className={msg.role === "user" ? "text-blue-400 font-semibold" : "text-emerald-400 font-semibold"}>
+                      <span className="text-[#000000] font-medium">
                         {msg.role === "user" ? "You: " : "AI: "}
                       </span>
                       <span>{msg.text}</span>
                     </div>
                   ))}
                   {assistantThinking && (
-                    <span className="text-gray-400 italic">Processing telemetry command...</span>
+                    <span className="text-[#a3a3a3] italic">Processing...</span>
                   )}
                 </div>
               )}
             </div>
 
-            {/* Input Prompt Box: "Ask telemetry assistant..." */}
             <form onSubmit={handleAssistantSubmit} className="mt-4 relative flex items-center">
               <input
                 type="text"
                 value={assistantInput}
                 onChange={(e) => setAssistantInput(e.target.value)}
-                placeholder="Ask telemetry copilot..."
-                className="w-full bg-[#20232b] border border-white/8 rounded-full py-2.5 pl-4 pr-11 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 transition-colors"
+                placeholder="Ask telemetry assistant..."
+                className="w-full h-9 bg-[#fafafa] focus:bg-[#ffffff] border border-[#e5e5e5] rounded-full pl-4 pr-10 text-xs text-[#000000] placeholder-[#a3a3a3] focus:outline-none focus:ring-2 focus:ring-[rgba(59,130,246,0.5)] transition-colors"
               />
               <button
                 type="submit"
-                className="absolute right-1.5 p-1.5 rounded-full bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 transition-colors cursor-pointer"
+                className="absolute right-1.5 w-6 h-6 rounded-full bg-[#000000] text-[#ffffff] flex items-center justify-center cursor-pointer"
                 title="Send Prompt"
               >
-                <Sparkles size={14} />
+                <Sparkles size={12} />
               </button>
             </form>
           </div>
         </section>
 
-        {/* ─────────────────────────────────────────────────────────────
-            5. OPTIONAL TAB VIEWS: INCIDENTS / PACKAGES FULL TABLE
-        ───────────────────────────────────────────────────────────── */}
+        {/* Optional Tab Views: Incidents / Packages Full Table */}
         {activeTab === "incidents" && (
-          <section className="bg-[#181a20] border border-white/6 rounded-[28px] p-6 shadow-xl space-y-4 animate-in fade-in duration-200">
+          <section className="bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white tracking-tight">Active Packages & Drift Audit</h3>
-                <p className="text-xs text-gray-400">All scanned dependencies across Python, Node.js, and Ollama</p>
+                <h3 className="font-display text-lg font-medium text-[#000000]">Active Packages &amp; Drift Audit</h3>
+                <p className="text-xs text-[#737373]">All scanned dependencies across Python, Node.js, and Ollama</p>
               </div>
 
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={triggerScanAll}
-                  disabled={scanning}
-                  className="px-3 py-1.5 rounded-full bg-primary text-white text-xs font-medium flex items-center gap-1.5 hover:bg-primary/90"
-                >
-                  <RefreshCw size={13} className={scanning ? "animate-spin" : ""} />
-                  <span>{scanning ? "Scanning..." : "Scan Runtimes"}</span>
-                </button>
-              </div>
+              <button
+                onClick={triggerScanAll}
+                disabled={scanning}
+                className="px-4 h-8 rounded-full bg-[#000000] text-[#ffffff] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw size={13} className={scanning ? "animate-spin" : ""} />
+                <span>{scanning ? "Scanning..." : "Scan Runtimes"}</span>
+              </button>
             </div>
 
-            {/* Outdated items or full inventory */}
             {globalStats.allOutdatedList.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="text-[11px] font-mono text-gray-400 border-b border-white/6">
+                  <thead className="text-[11px] font-mono text-[#737373] border-b border-[#e5e5e5]">
                     <tr>
                       <th className="py-2.5 px-3">Ecosystem</th>
                       <th className="py-2.5 px-3">Package</th>
@@ -1333,17 +1157,17 @@ export default function Dashboard() {
                       <th className="py-2.5 px-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/4">
+                  <tbody className="divide-y divide-[#e5e5e5]">
                     {globalStats.allOutdatedList.map((pkg, idx) => (
-                      <tr key={idx} className="hover:bg-white/2">
-                        <td className="py-2.5 px-3 uppercase font-mono text-[10px] text-gray-400">{pkg.language}</td>
-                        <td className="py-2.5 px-3 font-mono font-semibold text-white">{pkg.name}</td>
-                        <td className="py-2.5 px-3 font-mono text-gray-400">{pkg.currentVersion}</td>
-                        <td className="py-2.5 px-3 font-mono text-emerald-400 font-bold">{pkg.latestVersion}</td>
+                      <tr key={idx}>
+                        <td className="py-2.5 px-3 uppercase font-mono text-[11px] text-[#737373]">{pkg.language}</td>
+                        <td className="py-2.5 px-3 font-mono font-medium text-[#000000]">{pkg.name}</td>
+                        <td className="py-2.5 px-3 font-mono text-[#737373]">{pkg.currentVersion}</td>
+                        <td className="py-2.5 px-3 font-mono text-[#000000] font-medium">{pkg.latestVersion}</td>
                         <td className="py-2.5 px-3 text-right">
                           <button
                             onClick={() => handleUpgradePackage(pkg)}
-                            className="px-2.5 py-1 rounded-full bg-primary/20 text-blue-300 hover:bg-primary/30 text-[11px] font-semibold"
+                            className="px-3 h-7 rounded-full bg-[#000000] text-[#ffffff] text-[11px] font-medium cursor-pointer"
                           >
                             Update
                           </button>
@@ -1354,17 +1178,15 @@ export default function Dashboard() {
                 </table>
               </div>
             ) : (
-              <div className="py-8 text-center text-gray-400 text-xs">
-                <CheckCircle2 size={32} className="text-emerald-400 mx-auto mb-2 opacity-80" />
-                <p className="font-semibold text-white">All packages are healthy and up to date!</p>
+              <div className="py-8 text-center text-[#737373] text-xs">
+                <CheckCircle2 size={28} className="text-[#000000] mx-auto mb-2" />
+                <p className="font-medium text-[#000000]">All packages are up to date</p>
               </div>
             )}
           </section>
         )}
 
-        {/* ─────────────────────────────────────────────────────────────
-            6. FLOATING LIVE UPGRADE DRAWER (When upgrades run)
-        ───────────────────────────────────────────────────────────── */}
+        {/* Floating Live Upgrade Drawer */}
         {showUpdateDrawer && activeUpdates.length > 0 && (
           <div className="fixed bottom-6 right-6 w-96 max-w-[90vw] z-50">
             <ActiveUpdateSection
@@ -1380,22 +1202,20 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ─────────────────────────────────────────────────────────────
-            7. QUICK SEARCH MODAL (Triggered by Search Icon or ⌘K)
-        ───────────────────────────────────────────────────────────── */}
+        {/* Quick Search Modal */}
         {searchOpen && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center pt-24 px-4">
-            <div className="w-full max-w-lg bg-[#1a1d24] border border-white/10 rounded-2xl p-4 shadow-2xl space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                <div className="flex items-center gap-2 flex-1">
-                  <Search size={16} className="text-gray-400" />
+          <div className="fixed inset-0 z-50 bg-black/25 flex items-start justify-center pt-24 px-4">
+            <div className="w-full max-w-lg bg-[#ffffff] border border-[#e5e5e5] rounded-[12px] p-4 space-y-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#e5e5e5]">
+                <div className="flex items-center gap-2.5 flex-1">
+                  <Search size={16} className="text-[#737373]" />
                   <input
                     type="text"
                     autoFocus
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search installed packages across all ecosystems..."
-                    className="w-full bg-transparent text-sm text-white focus:outline-none placeholder-gray-500"
+                    className="w-full bg-transparent text-sm text-[#000000] focus:outline-none placeholder-[#a3a3a3]"
                   />
                 </div>
                 <button
@@ -1403,33 +1223,32 @@ export default function Dashboard() {
                     setSearchOpen(false);
                     setSearchQuery("");
                   }}
-                  className="p-1 rounded-lg text-gray-400 hover:text-white"
+                  className="p-1 rounded-full text-[#737373] active:text-[#000000] cursor-pointer"
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              {/* Results */}
               <div className="max-h-60 overflow-y-auto space-y-1 text-xs">
                 {filteredSearchPackages.length > 0 ? (
                   filteredSearchPackages.map((pkg, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-xl hover:bg-white/5 flex items-center justify-between border border-transparent hover:border-white/5"
+                      className="px-3 py-2 rounded-full flex items-center justify-between"
                     >
                       <div>
-                        <span className="font-mono font-bold text-white">{pkg.name}</span>
-                        <span className="text-[10px] text-gray-400 ml-2 font-mono uppercase">{pkg.language}</span>
+                        <span className="font-mono font-medium text-[#000000]">{pkg.name}</span>
+                        <span className="text-[11px] text-[#737373] ml-2 font-mono uppercase">{pkg.language}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-gray-400 font-mono text-[11px]">v{pkg.currentVersion}</span>
+                        <span className="text-[#737373] font-mono text-[11px]">v{pkg.currentVersion}</span>
                         {pkg.isOutdated && (
                           <button
                             onClick={() => {
                               handleUpgradePackage(pkg);
                               setSearchOpen(false);
                             }}
-                            className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-semibold"
+                            className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#ffffff] text-[11px] font-medium cursor-pointer"
                           >
                             Update
                           </button>
@@ -1438,9 +1257,9 @@ export default function Dashboard() {
                     </div>
                   ))
                 ) : searchQuery ? (
-                  <p className="text-gray-500 py-4 text-center">No matching packages found.</p>
+                  <p className="text-[#737373] py-4 text-center">No matching packages found.</p>
                 ) : (
-                  <p className="text-gray-500 py-3 text-center text-[11px]">Type a package name to search...</p>
+                  <p className="text-[#a3a3a3] py-3 text-center text-xs">Type a package name to search...</p>
                 )}
               </div>
             </div>
