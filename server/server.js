@@ -4,6 +4,7 @@ const http = require("http");
 const { Server } = require("socket.io");
 const server = http.createServer(app);
 const User = require("./src/models/userModel");
+const jwt = require("jsonwebtoken");
 
 const io = new Server(server, {
     cors: {
@@ -58,85 +59,69 @@ io.on("connection", (socket) => {
         }
     };
 
-    // Helper to register web dashboard in private room
-    const registerDashboard = (code) => {
-        if (!code) return;
-        const trimmedCode = code.toString().trim();
-        socket.data.agentCode = trimmedCode;
-        socket.data.type = "dashboard";
-        socket.join(`user:${trimmedCode}`);
-        console.log(`[Socket] Registered Dashboard for code: ${trimmedCode} in room user:${trimmedCode} (Socket: ${socket.id})`);
+    // A dashboard may only watch the account its session token belongs to.
+    const registerDashboard = async () => {
+        try {
+            const { id } = jwt.verify(socket.handshake.auth?.sessionToken, process.env.JWT_SECRET);
+            const user = await User.findById(id).select("agentCode");
+            if (!user?.agentCode) return;
 
-        // Check if agent is currently connected and notify this dashboard immediately
-        const agentRoom = io.sockets.adapter.rooms.get(`agent:${trimmedCode}`);
-        const isOnline = Boolean(agentRoom && agentRoom.size > 0);
-        socket.emit("agent_status", {
-            online: isOnline,
-            agentCode: trimmedCode,
-            timestamp: new Date()
+            const code = user.agentCode;
+            socket.data.agentCode = code;
+            socket.data.type = "dashboard";
+            socket.join(`user:${code}`);
+            console.log(`[Socket] Registered Dashboard in room user:${code} (Socket: ${socket.id})`);
+
+            // Check if agent is currently connected and notify this dashboard immediately
+            const agentRoom = io.sockets.adapter.rooms.get(`agent:${code}`);
+            socket.emit("agent_status", {
+                online: Boolean(agentRoom && agentRoom.size > 0),
+                agentCode: code,
+                timestamp: new Date()
+            });
+        } catch (err) {
+            console.log(`[Socket] Rejected Dashboard connection: ${err.message} (Socket: ${socket.id})`);
+        }
+    };
+
+    // Events below are accepted only from a socket that registered as an agent.
+    const onAgentEvent = (event, handler) => {
+        socket.on(event, async (data) => {
+            await socket.data.registration;
+            if (socket.data.type !== "agent") return;
+            handler(data || {}, socket.data.agentCode);
         });
     };
 
     // Check handshake auth or query for upfront registration
     const initialCode = socket.handshake.auth?.agentCode || socket.handshake.query?.agentCode;
     const initialToken = socket.handshake.auth?.token || socket.handshake.query?.token;
-    const clientType = socket.handshake.auth?.clientType || socket.handshake.query?.clientType;
 
-    if (initialCode) {
-        if (clientType === "dashboard") {
-            registerDashboard(initialCode);
-        } else {
-            registerAgent(initialCode, initialToken);
-        }
+    if (socket.handshake.auth?.sessionToken) {
+        registerDashboard();
+    } else if (initialCode) {
+        socket.data.registration = registerAgent(initialCode, initialToken);
     }
 
-    // Explicit registration events
+    // Explicit registration event
     socket.on("register_agent", (data) => {
         const code = typeof data === "object" ? data?.agentCode : data;
         const token = typeof data === "object" ? data?.token : null;
-        registerAgent(code, token);
+        socket.data.registration = registerAgent(code, token);
     });
 
-    socket.on("register_dashboard", (data) => {
-        const code = typeof data === "object" ? data?.agentCode : data;
-        registerDashboard(code);
-    });
-
-    // Handle update results from agent
-    socket.on("update_result", (data) => {
-        const effectiveCode = socket.data.agentCode || data?.agentCode;
-        console.log(`[Agent ${effectiveCode || "unknown"}] Update result:`, data);
-
-        const payload = {
-            ...data,
-            agentCode: effectiveCode,
-            timestamp: new Date()
-        };
-
-        if (effectiveCode) {
-            io.to(`user:${effectiveCode}`).emit("package_update_finished", payload);
-        }
-        io.emit("package_update_finished", payload);
+    onAgentEvent("update_result", (data, agentCode) => {
+        console.log(`[Agent ${agentCode}] Update result:`, data);
+        io.to(`user:${agentCode}`).emit("package_update_finished", { ...data, agentCode, timestamp: new Date() });
     });
 
     // Handle update progress logs from agent
-    socket.on("update_progress", (data) => {
-        const effectiveCode = socket.data.agentCode || data?.agentCode;
-        const payload = {
-            ...data,
-            agentCode: effectiveCode,
-            timestamp: new Date()
-        };
-
-        if (effectiveCode) {
-            io.to(`user:${effectiveCode}`).emit("package_update_progress", payload);
-        }
-        io.emit("package_update_progress", payload);
+    onAgentEvent("update_progress", (data, agentCode) => {
+        io.to(`user:${agentCode}`).emit("package_update_progress", { ...data, agentCode, timestamp: new Date() });
     });
 
-    socket.on("result_python_packages", async (data) => {
+    onAgentEvent("result_python_packages", async (data, effectiveCode) => {
         try {
-            const effectiveCode = socket.data.agentCode || data.agentCode;
             console.log(`[Agent ${effectiveCode || "unknown"}] Received Python Telemetry`);
             const updateData = {
                 python_Packages: {
@@ -157,18 +142,16 @@ io.on("connection", (socket) => {
                     timestamp: new Date()
                 };
 
-                // Notify targeted user room and global broadcast
+                // Notify only the owner's dashboard
                 io.to(`user:${effectiveCode}`).emit("scan_complete", scanPayload);
-                io.emit("scan_complete", scanPayload);
             }
         } catch (err) {
             console.error("Error saving python telemetry:", err);
         }
     });
 
-    socket.on("result_node_packages", async (data) => {
+    onAgentEvent("result_node_packages", async (data, effectiveCode) => {
         try {
-            const effectiveCode = socket.data.agentCode || data.agentCode;
             console.log(`[Agent ${effectiveCode || "unknown"}] Received Node Telemetry`);
             const updateData = {
                 node_Packages: {
@@ -191,9 +174,8 @@ io.on("connection", (socket) => {
                     timestamp: new Date()
                 };
 
-                // Notify targeted user room and global broadcast
+                // Notify only the owner's dashboard
                 io.to(`user:${effectiveCode}`).emit("scan_complete", scanPayload);
-                io.emit("scan_complete", scanPayload);
             }
         } catch (err) {
             console.error("Error saving node telemetry:", err);
