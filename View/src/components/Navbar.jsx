@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import PackPortLogo from "./PackPortLogo";
-import { LayoutDashboard, Terminal, Download, Info, ArrowRight, ChevronDown, LogOut, LogIn, Menu, X, ExternalLink, User, Layers } from "lucide-react";
+import { LayoutDashboard, Terminal, Download, Info, ChevronDown, LogOut, Menu, X, ExternalLink, User, Layers } from "lucide-react";
 import { getAuthHeaders, clearAuthSession, setAuthSession, getStoredUser } from "../lib/auth";
 import { BACKEND_URL } from "@/lib/config";
 
@@ -24,14 +23,13 @@ export function GithubIcon({ size = 16, className = "" }) {
   );
 }
 
-// Genuine SVG Icon components for Ecosystems
 export function PythonIcon({ size = 18, className = "" }) {
   return (
     <span
       role="img"
       aria-label="Python"
       style={{
-        background: "#38bdf8",
+        background: "currentColor",
         width: size,
         height: size,
         WebkitMaskImage:
@@ -56,7 +54,7 @@ export function NodeIcon({ size = 18, className = "" }) {
       role="img"
       aria-label="NodeJS"
       style={{
-        background: "#4ade80",
+        background: "currentColor",
         width: size,
         height: size,
         WebkitMaskImage:
@@ -81,7 +79,7 @@ export function OllamaIcon({ size = 18, className = "" }) {
       role="img"
       aria-label="Ollama"
       style={{
-        background: "#e2e8f0",
+        background: "currentColor",
         width: size,
         height: size,
         WebkitMaskImage:
@@ -119,15 +117,12 @@ export default function Navbar({
   const isAuth = propAuth !== undefined ? propAuth : internalAuth;
   const currentUser = propUser || internalUser;
 
-  // Check auth status asynchronously on mount if not passed as prop
   useEffect(() => {
     let isMounted = true;
     if (propAuth === undefined) {
       async function checkAuthStatus() {
         try {
-          const backendUrl =
-            BACKEND_URL;
-
+          const backendUrl = BACKEND_URL;
           const response = await fetch(`${backendUrl}/auth/check`, {
             method: "GET",
             headers: getAuthHeaders(),
@@ -166,7 +161,6 @@ export default function Navbar({
     };
   }, [propAuth, propSetAuth, propUser]);
 
-  // Handle Logout
   async function handleLogout() {
     if (propOnLogout) {
       propOnLogout();
@@ -174,9 +168,7 @@ export default function Navbar({
       return;
     }
     try {
-      const backendUrl =
-        BACKEND_URL;
-
+      const backendUrl = BACKEND_URL;
       await fetch(`${backendUrl}/auth/logout`, {
         method: "GET",
         headers: getAuthHeaders(),
@@ -194,14 +186,12 @@ export default function Navbar({
     }
   }
 
-  // Close menus on route change
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setProfileDropdownOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Click outside listener for profile dropdown
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -215,7 +205,6 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Close menus on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -227,7 +216,6 @@ export default function Navbar({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Standard navigation links across the entire site
   const navLinks = [
     {
       name: "Dashboard",
@@ -248,7 +236,7 @@ export default function Navbar({
       isActive: location.pathname === "/download",
     },
     {
-      name: "About Us",
+      name: "About",
       to: "/about",
       icon: Info,
       isActive: location.pathname === "/about",
@@ -262,266 +250,186 @@ export default function Navbar({
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#08090d]/85 backdrop-blur-xl border-b border-white/8 select-none transition-colors duration-200">
-      {/* Top subtle glow line */}
-      <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-blue-500/25 to-transparent pointer-events-none" />
+    <header className="sticky top-0 z-50 w-full bg-[#ffffff] border-b border-[#e5e5e5] select-none">
+      <div className="max-w-[75rem] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        {/* Left: Brand Logo + Primary Nav Links */}
+        <div className="flex items-center gap-6 lg:gap-10 shrink-0">
+          <div className="flex items-center gap-2.5">
+            {isDashboard && onToggleSidebar && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                className="md:hidden p-1.5 rounded-full text-[#000000] active:bg-[#fafafa] cursor-pointer"
+                aria-label="Open sidebar"
+              >
+                <Menu size={20} />
+              </button>
+            )}
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between relative">
-        {/* 1. Left Side: Brand Logo or Mobile Sidebar Toggle */}
-        <div className="flex items-center gap-3 shrink-0">
-          {isDashboard && onToggleSidebar && (
-            <button
-              type="button"
-              onClick={onToggleSidebar}
-              className="md:hidden p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/6 transition-colors cursor-pointer"
-              aria-label="Open sidebar"
+            <Link
+              to="/"
+              className="flex items-center gap-2 focus:outline-none"
+              aria-label="PackPort Home"
             >
-              <Menu size={20} />
-            </button>
-          )}
+              <PackPortLogo size={32} showBadge={false} />
+            </Link>
+          </div>
 
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 hover:opacity-95 transition-opacity focus:outline-none group"
-            aria-label="PackPort Home"
-          >
-            <PackPortLogo size={30} showBadge={false} />
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-[10px] font-mono text-blue-400 tracking-wide">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>v1.2</span>
-            </span>
-          </Link>
+          <nav className="hidden md:flex items-center gap-5 lg:gap-8" aria-label="Main Navigation">
+            {navLinks.map((item) => {
+              if (item.isExternal) {
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm lg:text-base font-medium text-[#525252] transition-colors"
+                  >
+                    {item.name}
+                  </a>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.name}
+                  to={item.to}
+                  className={`text-sm lg:text-base font-medium transition-colors ${
+                    item.isActive
+                      ? "text-[#000000] underline underline-offset-4"
+                      : "text-[#525252]"
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* 2. Center Navigation: Floating Capsule Nav Bar with Smooth Spring Animation */}
-        <nav
-          className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2 bg-[#12141c]/90 border border-white/10 rounded-full p-1 shadow-[0_4px_24px_rgba(0,0,0,0.5)] backdrop-blur-md gap-0.5"
-          aria-label="Main Navigation"
-        >
-          {navLinks.map((item) => {
-            const Icon = item.icon;
-            if (item.isExternal) {
-              return (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/4 transition-colors"
-                >
-                  <Icon size={14} className="text-zinc-400" />
-                  <span className="hidden lg:inline">{item.name}</span>
-                </a>
-              );
-            }
-
-            return (
-              <Link
-                key={item.name}
-                to={item.to}
-                className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 ${
-                  item.isActive
-                    ? "text-white"
-                    : "text-zinc-400 hover:text-white hover:bg-white/4"
-                }`}
-              >
-                {item.isActive && (
-                  <motion.span
-                    layoutId="navbar-active-pill"
-                    className="absolute inset-0 bg-[#252a36] border border-white/12 rounded-full shadow-inner"
-                    transition={{
-                      type: "spring",
-                      stiffness: 400,
-                      damping: 32,
-                    }}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <Icon
-                    size={14}
-                    className={
-                      item.isActive
-                        ? "text-blue-400"
-                        : "text-zinc-400 group-hover:text-zinc-200"
-                    }
-                  />
-                  <span>{item.name}</span>
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* 3. Right Action Items: Auth & User Profile */}
+        {/* Right: Auth & Download CTAs */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Quick Docs Link for Compact Desktop (visible only when not on docs) */}
-          {!location.pathname.startsWith("/docs") && (
-            <Link
-              to="/docs/cli"
-              className="hidden xl:inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white px-3 py-1.5 rounded-full hover:bg-white/4 transition-colors"
-            >
-              <Terminal size={13} className="text-zinc-500" />
-              <span>CLI Guide</span>
-            </Link>
-          )}
-
-          {/* Unauthenticated View: Sign In CTA Button */}
           {!isAuth ? (
             <div className="flex items-center gap-2">
               <Link
                 to="/auth/login"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-container px-3.5 py-1.5 rounded-xl transition-all shadow-[0_0_16px_rgba(37,99,235,0.35)] hover:shadow-[0_0_22px_rgba(37,99,235,0.55)] active:scale-95 cursor-pointer border border-primary/40"
+                className="hidden sm:inline-flex items-center justify-center h-10 px-5 rounded-full border border-[#d4d4d4] bg-[#ffffff] text-sm font-medium text-[#000000] active:bg-[#fafafa] transition-colors"
               >
-                <LogIn size={13} />
-                <span>Sign In</span>
+                Sign in
+              </Link>
+              <Link
+                to="/download"
+                className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-[#000000] text-sm font-medium text-[#ffffff] active:bg-[#090909] transition-colors"
+              >
+                Download
               </Link>
             </div>
           ) : (
-            /* Authenticated View: User Avatar with Interactive Popover Menu */
-            <div className="relative" ref={profileMenuRef}>
-              <div className="flex items-center gap-2">
-                {/* Dashboard Shortcut Button (on non-dashboard pages) */}
-                {location.pathname !== "/dashboard" && (
-                  <Link
-                    to="/dashboard"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-primary hover:bg-primary-container transition-all shadow-xs active:scale-95"
-                  >
-                    <span>Dashboard</span>
-                    <ArrowRight size={13} />
-                  </Link>
-                )}
-
-                {/* Profile Pill Trigger */}
-                <button
-                  type="button"
-                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
-                    profileDropdownOpen
-                      ? "bg-white/10 border-white/20 text-white"
-                      : "bg-white/4 hover:bg-white/8 border-white/8 text-zinc-200"
-                  }`}
-                  aria-expanded={profileDropdownOpen}
-                  aria-haspopup="true"
-                  title="Account Settings"
+            <div className="relative flex items-center gap-2" ref={profileMenuRef}>
+              {location.pathname !== "/dashboard" && (
+                <Link
+                  to="/dashboard"
+                  className="hidden sm:inline-flex items-center justify-center h-10 px-5 rounded-full bg-[#000000] text-sm font-medium text-[#ffffff] active:bg-[#090909] transition-colors"
                 >
-                  <div className="w-6 h-6 rounded-full bg-linear-to-tr from-blue-500 via-indigo-500 to-cyan-400 p-[1.5px] shrink-0">
-                    <div className="w-full h-full rounded-full bg-[#111317] flex items-center justify-center font-bold text-[11px] text-blue-300">
-                      {currentUser?.name
-                        ? currentUser.name[0].toUpperCase()
-                        : currentUser?.email
-                        ? currentUser.email[0].toUpperCase()
-                        : "U"}
-                    </div>
+                  Dashboard
+                </Link>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                className="flex items-center gap-2 h-10 px-3 rounded-full border border-[#e5e5e5] bg-[#fafafa] text-sm font-medium text-[#000000] cursor-pointer transition-colors"
+                aria-expanded={profileDropdownOpen}
+                aria-haspopup="true"
+                title="Account Settings"
+              >
+                <span className="w-6 h-6 rounded-full bg-[#000000] text-[#ffffff] flex items-center justify-center text-xs font-medium shrink-0">
+                  {currentUser?.name
+                    ? currentUser.name[0].toUpperCase()
+                    : currentUser?.email
+                    ? currentUser.email[0].toUpperCase()
+                    : "U"}
+                </span>
+                <span className="hidden sm:inline max-w-28 truncate text-sm font-medium">
+                  {currentUser?.name || "Profile"}
+                </span>
+                <ChevronDown
+                  size={14}
+                  className={`text-[#737373] transition-transform duration-150 ${
+                    profileDropdownOpen ? "rotate-180 text-[#000000]" : ""
+                  }`}
+                />
+              </button>
+
+              {profileDropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-60 rounded-[12px] bg-[#ffffff] border border-[#e5e5e5] p-2 z-50 text-left">
+                  <div className="p-2.5 rounded-[8px] bg-[#fafafa] border border-[#e5e5e5] mb-1.5">
+                    <p className="text-sm font-medium text-[#000000] truncate">
+                      {currentUser?.name || "Developer"}
+                    </p>
+                    <p className="text-xs text-[#737373] font-mono truncate">
+                      {currentUser?.email || "Local Workstation"}
+                    </p>
                   </div>
-                  <span className="hidden sm:inline max-w-28 truncate text-xs font-medium">
-                    {currentUser?.name || "Profile"}
-                  </span>
-                  <ChevronDown
-                    size={13}
-                    className={`text-zinc-400 transition-transform duration-200 ${
-                      profileDropdownOpen ? "rotate-180 text-white" : ""
-                    }`}
-                  />
-                </button>
-              </div>
 
-              {/* Profile Dropdown Menu */}
-              <AnimatePresence>
-                {profileDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#11131a]/98 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-2 z-50 text-left"
-                  >
-                    {/* User summary card */}
-                    <div className="p-3 rounded-xl bg-white/4 border border-white/6 mb-1.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 font-bold text-xs flex items-center justify-center shrink-0">
-                          {currentUser?.name
-                            ? currentUser.name[0].toUpperCase()
-                            : "U"}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-white truncate">
-                            {currentUser?.name || "Developer"}
-                          </p>
-                          <p className="text-[10px] text-zinc-400 font-mono truncate">
-                            {currentUser?.email || "Local Workstation"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="mt-2 pt-2 border-t border-white/6 flex items-center justify-between text-[10px] font-mono">
-                        <span className="text-zinc-500">Agent Status</span>
-                        <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                          Online
-                        </span>
-                      </div>
-                    </div>
+                  <div className="space-y-0.5 text-sm">
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-[#525252] active:bg-[#fafafa]"
+                    >
+                      <LayoutDashboard size={14} />
+                      <span>Dashboard</span>
+                    </Link>
 
-                    {/* Quick navigation links */}
-                    <div className="space-y-0.5 text-xs">
-                      <Link
-                        to="/dashboard"
-                        onClick={() => setProfileDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/6 transition-colors"
-                      >
-                        <LayoutDashboard size={14} className="text-blue-400" />
-                        <span>Workstation Dashboard</span>
-                      </Link>
+                    <Link
+                      to="/user"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-[#525252] active:bg-[#fafafa]"
+                    >
+                      <User size={14} />
+                      <span>Profile & API</span>
+                    </Link>
 
-                      <Link
-                        to="/user"
-                        onClick={() => setProfileDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/6 transition-colors"
-                      >
-                        <User size={14} className="text-indigo-400" />
-                        <span>Telemetry Profile & API</span>
-                      </Link>
+                    <Link
+                      to="/package/python"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-[#525252] active:bg-[#fafafa]"
+                    >
+                      <Layers size={14} />
+                      <span>Packages</span>
+                    </Link>
 
-                      <Link
-                        to="/package/python"
-                        onClick={() => setProfileDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/6 transition-colors"
-                      >
-                        <Layers size={14} className="text-emerald-400" />
-                        <span>Monitored Packages</span>
-                      </Link>
+                    <Link
+                      to="/docs/cli"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-[#525252] active:bg-[#fafafa]"
+                    >
+                      <Terminal size={14} />
+                      <span>CLI Guide</span>
+                    </Link>
+                  </div>
 
-                      <Link
-                        to="/docs/cli"
-                        onClick={() => setProfileDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/6 transition-colors"
-                      >
-                        <Terminal size={14} className="text-amber-400" />
-                        <span>CLI Terminal Guide</span>
-                      </Link>
-                    </div>
-
-                    {/* Sign Out Button */}
-                    <div className="mt-1.5 pt-1.5 border-t border-white/6">
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
-                      >
-                        <LogOut size={14} />
-                        <span>Sign Out of Session</span>
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  <div className="mt-1.5 pt-1.5 border-t border-[#e5e5e5]">
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium text-[#000000] active:bg-[#fafafa] cursor-pointer"
+                    >
+                      <LogOut size={14} />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Mobile Menu Hamburger Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/6 transition-colors cursor-pointer"
+            className="md:hidden p-2 rounded-full text-[#000000] active:bg-[#fafafa] cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -529,122 +437,101 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* ── MOBILE MENU DRAWER ── */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden bg-[#0c0d12]/98 backdrop-blur-2xl border-b border-white/10 px-4 py-5 overflow-y-auto max-h-[85vh] space-y-4"
-          >
-            {/* Main Links */}
-            <div className="space-y-1">
-              <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">
-                Navigation
-              </p>
-              {navLinks.map((item) => {
-                const Icon = item.icon;
-                if (item.isExternal) {
-                  return (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white hover:bg-white/5 transition-colors"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon size={16} className="text-zinc-400" />
-                        <span>{item.name}</span>
-                      </div>
-                      <ExternalLink size={13} className="text-zinc-500" />
-                    </a>
-                  );
-                }
-
+      {/* Mobile Menu Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-[#ffffff] border-b border-[#e5e5e5] px-4 py-4 space-y-4">
+          <div className="flex flex-col gap-3">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              if (item.isExternal) {
                 return (
-                  <Link
+                  <a
                     key={item.name}
-                    to={item.to}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                      item.isActive
-                        ? "bg-[#252a36] text-white border border-white/10"
-                        : "text-zinc-300 hover:text-white hover:bg-white/5"
-                    }`}
+                    className="flex items-center justify-between px-3 py-2 rounded-full text-sm font-medium text-[#525252]"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Icon
-                        size={16}
-                        className={item.isActive ? "text-blue-400" : "text-zinc-400"}
-                      />
+                    <span className="flex items-center gap-2.5">
+                      <Icon size={16} />
                       <span>{item.name}</span>
-                    </div>
-                    {item.isActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-                    )}
-                  </Link>
+                    </span>
+                    <ExternalLink size={14} className="text-[#a3a3a3]" />
+                  </a>
                 );
-              })}
-            </div>
+              }
 
-            {/* Auth / Account Controls */}
-            <div className="pt-3 border-t border-white/6 flex flex-col gap-2">
-              {isAuth ? (
-                <>
-                  <div className="p-3 rounded-xl bg-white/4 border border-white/6 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-semibold text-white">
-                        {currentUser?.name || "Developer"}
-                      </p>
-                      <p className="text-[10px] text-zinc-400 font-mono">
-                        {currentUser?.email || "Local Workstation"}
-                      </p>
-                    </div>
-                    <Link
-                      to="/user"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="text-xs font-medium text-blue-400 hover:underline"
-                    >
-                      Settings
-                    </Link>
+              return (
+                <Link
+                  key={item.name}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-full text-sm font-medium ${
+                    item.isActive
+                      ? "bg-[#fafafa] text-[#000000] border border-[#e5e5e5]"
+                      : "text-[#525252]"
+                  }`}
+                >
+                  <Icon size={16} />
+                  <span>{item.name}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-[#e5e5e5] flex flex-col gap-2">
+            {isAuth ? (
+              <>
+                <div className="p-3 rounded-[12px] bg-[#fafafa] border border-[#e5e5e5] flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-[#000000]">
+                      {currentUser?.name || "Developer"}
+                    </p>
+                    <p className="text-xs text-[#737373] font-mono">
+                      {currentUser?.email || "Local Workstation"}
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      handleLogout();
-                    }}
-                    className="w-full py-2.5 px-4 rounded-xl text-center text-xs font-semibold text-red-400 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-colors cursor-pointer"
-                  >
-                    Sign Out
-                  </button>
-                </>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
                   <Link
-                    to="/auth/login"
+                    to="/user"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-2.5 px-3 rounded-xl text-center text-xs font-semibold text-white bg-primary hover:bg-primary-container transition-colors shadow-xs"
+                    className="text-xs font-medium text-[#000000] underline"
                   >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/auth/signup"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="py-2.5 px-3 rounded-xl text-center text-xs font-semibold text-zinc-300 bg-white/6 hover:bg-white/10 border border-white/8 transition-colors"
-                  >
-                    Sign Up
+                    Profile
                   </Link>
                 </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full h-10 px-5 rounded-full border border-[#d4d4d4] bg-[#ffffff] text-sm font-medium text-[#000000] cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/auth/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 h-10 flex items-center justify-center rounded-full border border-[#d4d4d4] bg-[#ffffff] text-sm font-medium text-[#000000]"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/auth/signup"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 h-10 flex items-center justify-center rounded-full bg-[#000000] text-sm font-medium text-[#ffffff]"
+                >
+                  Create account
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }
