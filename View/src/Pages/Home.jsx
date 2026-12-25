@@ -1,15 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { PackPortIcon } from "../components/PackPortLogo";
 import { Check, Copy, Lock } from "lucide-react";
-import { getAuthHeaders, clearAuthSession, setAuthSession } from "../lib/auth";
-import { BACKEND_URL } from "@/lib/config";
+import { useSession } from "@/hooks/useSession";
 
 export default function Home() {
   const [copied, setCopied] = useState(false);
   const installCmd = "npx packport-agent sync";
-  const [Authenticated, setAuthenticated] = useState(false);
+  const Authenticated = useSession().status === "authenticated";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(installCmd);
@@ -17,37 +16,9 @@ export default function Home() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  async function checkAuth() {
-    try {
-      const backendUrl = BACKEND_URL;
-      const response = await fetch(`${backendUrl}/auth/check`, {
-        method: "GET",
-        headers: getAuthHeaders(),
-        credentials: "include",
-      });
-      const data = await response.json();
-
-      if (data.status) {
-        setAuthenticated(true);
-        if (data.user) setAuthSession(undefined, data.user);
-      } else {
-        clearAuthSession();
-        setAuthenticated(false);
-      }
-    } catch {
-      clearAuthSession();
-      setAuthenticated(false);
-    }
-  }
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    checkAuth();
-  }, []);
-
   return (
     <div className="min-h-screen bg-[#ffffff] text-[#000000] flex flex-col justify-between antialiased">
-      <Navbar authenticated={Authenticated} setAuthenticated={setAuthenticated} />
+      <Navbar />
 
       <main className="w-full max-w-[75rem] mx-auto px-6 py-14 sm:py-24 flex-1 flex flex-col gap-20 sm:gap-28">
         {/* Hero */}
